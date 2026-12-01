@@ -5,6 +5,8 @@ export interface BackendCopy {
   title: { before: string; accent: string };
   intro: string;
   highlightsLabel: string;
+  stackLabel: string;
+  freelance: string;
   privateCode: string;
   viewCode: string;
   seeCase: string;
@@ -18,9 +20,11 @@ export const backendCopy: Record<Lang, BackendCopy> = {
     intro:
       'APIs, bases de datos, autenticación y sincronización. Cada cifra sale de contar el código, no de estimarla.',
     highlightsLabel: 'Datos verificados',
+    stackLabel: 'Tecnologías',
+    freelance: 'Freelance',
     privateCode: 'Código privado',
     viewCode: 'Ver código',
-    seeCase: 'Ver caso',
+    seeCase: 'Ver ficha',
     factsNote: 'Cifras contadas en el repositorio.',
   },
   en: {
@@ -29,9 +33,11 @@ export const backendCopy: Record<Lang, BackendCopy> = {
     intro:
       'APIs, databases, authentication and sync. Every number comes from counting the code, not from estimating.',
     highlightsLabel: 'Verified facts',
+    stackLabel: 'Technologies',
+    freelance: 'Freelance',
     privateCode: 'Private code',
     viewCode: 'View code',
-    seeCase: 'See case',
+    seeCase: 'View details',
     factsNote: 'Numbers counted in the repository.',
   },
 };

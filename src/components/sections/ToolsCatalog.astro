@@ -1,0 +1,328 @@
+---
+import type { Lang } from '@/data/profile';
+import { communityTools, type ToolCategory } from '@/data/tools';
+import { getTech } from '@/data/stack';
+import { toolsCopy } from '@/i18n/sections/tools';
+import Doodle from '@/components/ui/Doodle.astro';
+import TechIcon from '@/components/ui/TechIcon.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = toolsCopy[lang];
+const filterOrder: Array<'all' | ToolCategory> = ['all', 'libraries', 'community', 'languages'];
+const rotations = ['-0.7deg', '0.6deg', '0.5deg', '-0.6deg', '0.7deg', '-0.4deg', '0.5deg'];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="tools-page mx-auto max-w-7xl px-6 pb-12 pt-[calc(var(--nav-h)+3rem)] sm:pt-[calc(var(--nav-h)+4.5rem)]" aria-labelledby="tools-page-title">
+  <div class="mb-8">
+    <a class="tools-back mono tap text-xs text-muted" href={`/${lang}/`}>
+      <span aria-hidden="true">←</span>
+      <span>{c.backHome}</span>
+    </a>
+  </div>
+
+  <header class="mb-10 grid items-end gap-8 md:mb-14 md:grid-cols-12">
+    <div class="relative md:col-span-8">
+      <p class="mono mb-5 text-sm text-muted">{c.eyebrow}</p>
+      <h1 id="tools-page-title" class="display h-section-xl font-bold">
+        {c.title.before}<span class="serif-accent relative inline-block font-normal">
+          {c.title.accent}
+          <Doodle kind="squiggle" class="absolute -bottom-3 left-0 w-full text-accent" />
+        </span>
+      </h1>
+    </div>
+    <p class="text-lg leading-relaxed text-muted md:col-span-4">{c.intro}</p>
+  </header>
+
+  <div class="mb-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-wrap gap-2.5" role="group" aria-label={c.filterLabel}>
+      {filterOrder.map((category) => {
+        const isDefault = category === 'all';
+        return (
+          <button
+            type="button"
+            class="tool-filter mono min-h-[44px] cursor-pointer rounded-full border px-4 py-2 text-xs font-medium transition-colors"
+            data-tool-filter={category}
+            aria-pressed={isDefault ? 'true' : 'false'}
+          >
+            {c.categories[category]}
+          </button>
+        );
+      })}
+    </div>
+
+    <p
+      id="tools-live-count"
+      class="mono text-xs text-muted"
+      role="status"
+      aria-live="polite"
+      data-singular={c.showingCount(1)}
+      data-plural-prefix={lang === 'es' ? 'Mostrando ' : 'Showing '}
+      data-plural-suffix={lang === 'es' ? ' herramientas' : ' tools'}
+    >
+      {c.showingCount(communityTools.length)}
+    </p>
+  </div>
+
+  <ul id="tools-grid" class="grid gap-8 md:grid-cols-2">
+    {communityTools.map((tool, i) => (
+      <li class="tool-item min-w-0" data-tool-category={tool.category}>
+        <article
+          class="note tool-card flex h-full min-w-0 flex-col justify-between p-7 md:p-8"
+          style={`--r:${rotations[i % rotations.length]}`}
+          aria-labelledby={`tool-${tool.slug}`}
+        >
+          <div class="min-w-0">
+            <div class="flex items-start justify-between gap-4">
+              <p class="mono text-xs text-muted">
+                <span aria-hidden="true">{pad(i + 1)}</span>
+                <span class="dot-sep" aria-hidden="true"></span>{tool.kind[lang]}
+                <span class="dot-sep" aria-hidden="true"></span>{tool.year}
+                {tool.version && (
+                  <>
+                    <span class="dot-sep" aria-hidden="true"></span>{tool.version}
+                  </>
+                )}
+                {tool.license && (
+                  <>
+                    <span class="dot-sep" aria-hidden="true"></span>{tool.license}
+                  </>
+                )}
+              </p>
+
+              {tool.status !== 'shipped' && (
+                <span class="tool-status mono">{c.statusLabels[tool.status]}</span>
+              )}
+            </div>
+
+            <h2 id={`tool-${tool.slug}`} class="display h-card mt-4 font-bold">
+              {tool.name}
+            </h2>
+
+            <p class="mt-4 leading-relaxed text-muted">{tool.summary[lang]}</p>
+
+            {tool.highlights.length > 0 && (
+              <div class="mt-6">
+                <p class="mono text-xs text-muted">{c.highlightsLabel}</p>
+                <ul class="mt-3 space-y-2.5">
+                  {tool.highlights.map((item) => (
+                    <li class="flex gap-3 text-sm leading-relaxed">
+                      <span class="tool-mark mono shrink-0" aria-hidden="true">→</span>
+                      <span>{item[lang]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {tool.installSnippet && (
+              <div class="mt-6">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                  <p class="mono text-xs text-muted">{c.installLabel}</p>
+                  <button
+                    type="button"
+                    class="tool-copy-btn mono min-h-[44px] cursor-pointer px-2 text-xs underline underline-offset-4"
+                    data-snippet={tool.installSnippet}
+                    data-default-label={c.copySnippet}
+                    data-copied-label={c.copied}
+                    aria-label={c.copyAriaLabel(tool.name)}
+                  >
+                    {c.copySnippet}
+                  </button>
+                </div>
+                <pre class="tool-code mono max-w-full overflow-x-auto rounded-lg border border-[var(--line)] bg-[var(--bg)] p-3 text-xs leading-relaxed"><code>{tool.installSnippet}</code></pre>
+              </div>
+            )}
+          </div>
+
+          <div class="mt-7">
+            <ul class="flex flex-wrap gap-x-5 gap-y-3" aria-label={c.stackLabel}>
+              {tool.stack.map((id) => (
+                <li class="group inline-flex items-center gap-2 text-sm">
+                  <TechIcon id={id} size={20} mono />
+                  <span>{getTech(id)?.name ?? id}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div class="mt-6 flex flex-wrap items-center gap-5 text-sm">
+              {tool.links.repo && (
+                <a
+                  class="tool-link mono tap"
+                  href={tool.links.repo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={c.viewCodeAriaLabel(tool.name)}
+                >
+                  <span>{c.viewCode}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )}
+              {tool.links.docs && (
+                <a
+                  class="tool-link mono tap"
+                  href={tool.links.docs}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={c.docsAriaLabel(tool.name)}
+                >
+                  <span>{c.docs}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )}
+              {tool.links.projectCase && (
+                <a
+                  class="tool-link mono tap"
+                  href={`/${lang}/#case-${tool.links.projectCase}`}
+                  aria-label={c.seeCaseAriaLabel(tool.name)}
+                >
+                  <span>{c.seeCase}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              )}
+              {!tool.links.repo && !tool.links.docs && !tool.links.projectCase && (
+                <span class="mono text-muted">{c.privateCode}</span>
+              )}
+            </div>
+          </div>
+        </article>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .tools-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: color 0.2s ease;
+  }
+  .tools-back:hover {
+    color: var(--accent-text);
+  }
+  .tool-filter {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .tool-filter:hover {
+    border-color: var(--ink);
+  }
+  .tool-filter[aria-pressed='true'] {
+    border-color: var(--ink);
+    background: var(--accent-soft);
+    box-shadow: 2px 2px 0 var(--ink);
+    font-weight: 700;
+  }
+  .tool-card {
+    transform: rotate(var(--r, 0deg));
+  }
+  .tool-card:hover {
+    transform: rotate(0deg) translate(-2px, -2px);
+  }
+  .tool-status {
+    flex-shrink: 0;
+    border: 1px dashed var(--ink);
+    border-radius: 999px;
+    padding: 0.1rem 0.6rem;
+    font-size: 0.7rem;
+  }
+  .tool-mark {
+    color: var(--accent-text);
+  }
+  .tool-link,
+  .tool-copy-btn {
+    gap: 0.3em;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
+    transition: color 0.2s ease;
+  }
+  .tool-link:hover,
+  .tool-copy-btn:hover {
+    color: var(--accent-text);
+  }
+  .tool-item[hidden] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tool-card,
+    .tool-card:hover {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  function setupToolsCatalog() {
+    const filterButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-tool-filter]')
+    );
+    const items = Array.from(document.querySelectorAll<HTMLLIElement>('.tool-item'));
+    const liveCount = document.getElementById('tools-live-count');
+
+    if (filterButtons.length > 0 && items.length > 0 && !filterButtons[0].dataset.bound) {
+      filterButtons.forEach((btn) => {
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          const selected = btn.dataset.toolFilter || 'all';
+          let visibleCount = 0;
+
+          filterButtons.forEach((other) => {
+            other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
+          });
+
+          items.forEach((item) => {
+            const match = selected === 'all' || item.dataset.toolCategory === selected;
+            item.hidden = !match;
+            if (match) visibleCount += 1;
+          });
+
+          if (liveCount) {
+            if (visibleCount === 1 && liveCount.dataset.singular) {
+              liveCount.textContent = liveCount.dataset.singular;
+            } else {
+              const prefix = liveCount.dataset.pluralPrefix || '';
+              const suffix = liveCount.dataset.pluralSuffix || '';
+              liveCount.textContent = `${prefix}${visibleCount}${suffix}`;
+            }
+          }
+        });
+      });
+    }
+
+    const copyButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('.tool-copy-btn')
+    );
+    copyButtons.forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      let timerId: number | undefined;
+
+      btn.addEventListener('click', async () => {
+        const snippet = btn.dataset.snippet;
+        const defaultLabel = btn.dataset.defaultLabel || 'Copy';
+        const copiedLabel = btn.dataset.copiedLabel || 'Copied';
+        if (!snippet) return;
+
+        try {
+          await navigator.clipboard.writeText(snippet);
+          btn.textContent = copiedLabel;
+          if (timerId) window.clearTimeout(timerId);
+          timerId = window.setTimeout(() => {
+            btn.textContent = defaultLabel;
+          }, 2000);
+        } catch {
+          // Clipboard API unavailable
+        }
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', setupToolsCatalog);
+</script>

@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolsCatalog from '@/components/sections/ToolsCatalog.astro';
+import Contact from '@/components/sections/Contact.astro';
+import type { Lang } from '@/data/profile';
+import { toolsCopy } from '@/i18n/sections/tools';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'es' } }, { params: { lang: 'en' } }];
+}
+
+const lang = Astro.params.lang as Lang;
+const copy = toolsCopy[lang];
+---
+
+<BaseLayout
+  lang={lang}
+  title={copy.pageTitle}
+  description={copy.pageDescription}
+  pagePath="tools/"
+>
+  <ToolsCatalog lang={lang} />
+  <Contact lang={lang} />
+</BaseLayout>

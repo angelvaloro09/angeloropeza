@@ -1,0 +1,14 @@
+---
+import { LOCALES } from '@/lib/routes';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang;
+const target = `/${lang}/docs/cpp-http-client/`;
+---
+<script is:inline define:vars={{ target }}>
+  location.replace(target);
+</script>
+<meta http-equiv="refresh" content={`0; url=${target}`} />

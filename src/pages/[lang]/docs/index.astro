@@ -1,0 +1,23 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DocsHub from '@/components/docs/DocsHub.astro';
+import type { Lang } from '@/data/profile';
+import { docsCopy } from '@/i18n/sections/docs';
+import { LOCALES } from '@/lib/routes';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const copy = docsCopy[lang];
+---
+
+<BaseLayout
+  lang={lang}
+  title={copy.hubPageTitle}
+  description={copy.hubPageDescription}
+  pagePath="docs/"
+>
+  <DocsHub lang={lang} />
+</BaseLayout>

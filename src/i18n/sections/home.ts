@@ -18,6 +18,7 @@ export interface HomeCopy {
       title: string;
       description: (count: number) => string;
       cta: string;
+      docsCta: string;
     };
     about: {
       eyebrow: string;
@@ -48,6 +49,7 @@ export const homeCopy: Record<Lang, HomeCopy> = {
         description: (count) =>
           `${count} librerías en C/C++, bibliotecas abiertas para estudiantes y experimentos de compiladores con instalación y documentación.`,
         cta: 'Explorar herramientas',
+        docsCta: 'Ver documentación',
       },
       about: {
         eyebrow: 'Perfil técnico',
@@ -77,6 +79,7 @@ export const homeCopy: Record<Lang, HomeCopy> = {
         description: (count) =>
           `${count} C/C++ libraries, open textbooks for students, and compiler experiments with quick-start commands and docs.`,
         cta: 'Explore tools',
+        docsCta: 'Read library docs',
       },
       about: {
         eyebrow: 'Engineering profile',

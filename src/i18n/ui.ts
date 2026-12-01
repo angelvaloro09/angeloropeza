@@ -10,6 +10,7 @@ export const ui = {
       home: 'Inicio',
       projects: 'Proyectos',
       tools: 'Herramientas',
+      docs: 'Docs',
       about: 'Sobre mí',
       contact: 'Contacto',
       switchLangLabel: 'Cambiar idioma a inglés',
@@ -35,6 +36,7 @@ export const ui = {
       backHome: 'Ir al inicio',
       browseProjects: 'Ver proyectos',
       browseTools: 'Ver herramientas',
+      browseDocs: 'Ver documentación',
     },
   },
   en: {
@@ -46,6 +48,7 @@ export const ui = {
       home: 'Home',
       projects: 'Projects',
       tools: 'Tools',
+      docs: 'Docs',
       about: 'About',
       contact: 'Contact',
       switchLangLabel: 'Switch language to Spanish',
@@ -71,6 +74,7 @@ export const ui = {
       backHome: 'Go home',
       browseProjects: 'Browse projects',
       browseTools: 'Browse tools',
+      browseDocs: 'Read docs',
     },
   },
 } as const;

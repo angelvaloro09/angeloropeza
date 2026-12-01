@@ -202,3 +202,16 @@ button:focus-visible {
     transition: none !important;
   }
 }
+
+/* Shiki dual-theme syntax highlighting (paper light / night-paper dark) */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  background-color: transparent !important;
+}
+
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark);
+  background-color: transparent !important;
+}

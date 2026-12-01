@@ -1,0 +1,114 @@
+---
+import type { Lang } from '@/data/profile';
+import type { DocSection } from '@/data/docs';
+import { docsCopy } from '@/i18n/sections/docs';
+import DocCodeBlock from './DocCodeBlock.astro';
+import DocTabs from './DocTabs.astro';
+import DocTable from './DocTable.astro';
+
+interface Props {
+  lang: Lang;
+  section: DocSection;
+}
+
+const { lang, section } = Astro.props;
+const c = docsCopy[lang];
+---
+
+<section
+  id={section.id}
+  class="doc-section scroll-mt-[calc(var(--nav-h)+2rem)] border-t border-[var(--line)] pt-10"
+  aria-labelledby={`heading-${section.id}`}
+>
+  <div class="flex items-baseline justify-between gap-4">
+    <h2 id={`heading-${section.id}`} class="display h-card font-bold text-[var(--ink)]">
+      {section.title[lang]}
+    </h2>
+    <a
+      href={`#${section.id}`}
+      class="mono tap px-2 text-xs text-muted hover:text-[var(--accent-text)] transition-colors"
+      aria-label={c.jumpToSection(section.title[lang])}
+    >
+      #
+    </a>
+  </div>
+
+  {section.lead && (
+    <p class="mt-3 max-w-3xl text-base leading-relaxed text-muted">
+      {section.lead[lang]}
+    </p>
+  )}
+
+  <div class="mt-6 space-y-6">
+    {section.blocks.map((block) => {
+      if (block.type === 'paragraph') {
+        return <p class="text-base leading-relaxed text-muted">{block.text[lang]}</p>;
+      }
+      if (block.type === 'list') {
+        return (
+          <ul class="space-y-2.5">
+            {block.items.map((item) => (
+              <li class="flex gap-3 text-base leading-relaxed text-muted">
+                <span class="mono shrink-0 text-[var(--accent-text)]" aria-hidden="true">→</span>
+                <span>{item[lang]}</span>
+              </li>
+            ))}
+          </ul>
+        );
+      }
+      if (block.type === 'code') {
+        return (
+          <DocCodeBlock
+            lang={lang}
+            code={block.code}
+            codeLang={block.lang}
+            filename={block.filename}
+            title={block.title?.[lang]}
+          />
+        );
+      }
+      if (block.type === 'tabs') {
+        return (
+          <DocTabs
+            lang={lang}
+            id={block.id}
+            ariaLabel={block.ariaLabel}
+            tabs={block.tabs}
+          />
+        );
+      }
+      if (block.type === 'table') {
+        return <DocTable lang={lang} table={block.table} />;
+      }
+      if (block.type === 'callout') {
+        return (
+          <aside class:list={['doc-callout rounded-[12px] border-[1.5px] border-[var(--ink)] p-5', `doc-callout-${block.kind}`]}>
+            <p class="mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
+              {c.calloutLabels[block.kind]} · {block.title[lang]}
+            </p>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--ink)]">
+              {block.text[lang]}
+            </p>
+          </aside>
+        );
+      }
+      return null;
+    })}
+  </div>
+</section>
+
+<style>
+  .doc-section {
+    min-width: 0;
+  }
+
+  .doc-callout {
+    background: var(--surface);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .doc-callout-tip,
+  .doc-callout-warning {
+    background: var(--accent-soft);
+  }
+</style>

@@ -3,9 +3,10 @@ import { Image } from 'astro:assets';
 import { getAdjacentProjects, type Project } from '@/data/projects';
 import { getTech } from '@/data/stack';
 import { getToolByProjectSlug } from '@/data/tools';
+import { getLibraryDoc } from '@/data/docs';
 import type { Lang } from '@/data/profile';
 import { projectsCopy } from '@/i18n/sections/projects';
-import { homePath, projectPath, projectsPath, toolsPath } from '@/lib/routes';
+import { docPath, homePath, projectPath, projectsPath, toolsPath } from '@/lib/routes';
 import BrowserFrame from '@/components/ui/BrowserFrame.astro';
 import ProjectArt from '@/components/ui/ProjectArt.astro';
 import TechIcon from '@/components/ui/TechIcon.astro';
@@ -44,6 +45,7 @@ const tiles =
 const tileRotations = ['-5deg', '3deg', '-2deg'];
 
 const matchingTool = getToolByProjectSlug(project.slug);
+const matchingDoc = getLibraryDoc(project.slug);
 const { prev, next } = getAdjacentProjects(project.slug);
 ---
 
@@ -126,6 +128,15 @@ const { prev, next } = getAdjacentProjects(project.slug);
         >
           <span>{c.viewLive}</span>
           <span aria-hidden="true">↗</span>
+        </a>
+      )}
+      {matchingDoc && (
+        <a
+          class="mono inline-flex min-h-[44px] items-center gap-2 rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--ink)] px-5 py-2.5 text-xs sm:text-sm text-[var(--bg)] shadow-[3px_3px_0_var(--accent)] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5"
+          href={docPath(lang, matchingDoc.slug)}
+        >
+          <span>{d.readDocs}</span>
+          <span aria-hidden="true">→</span>
         </a>
       )}
       {matchingTool && (

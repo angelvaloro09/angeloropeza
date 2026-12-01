@@ -1,0 +1,130 @@
+---
+import { Code } from 'astro:components';
+import type { Lang } from '@/data/profile';
+import type { CodeLang } from '@/data/docs';
+import { docsCopy } from '@/i18n/sections/docs';
+
+interface Props {
+  lang: Lang;
+  code: string;
+  codeLang: CodeLang;
+  filename?: string;
+  title?: string;
+}
+
+const { lang, code, codeLang, filename, title } = Astro.props;
+const c = docsCopy[lang];
+const label = title || filename || codeLang.toUpperCase();
+---
+
+<div class="doc-code-card">
+  <div class="doc-code-bar">
+    <div class="flex min-w-0 items-center gap-2.5">
+      <span class="mono truncate text-xs text-[var(--ink)]">{label}</span>
+      <span class="mono shrink-0 rounded-full border border-[var(--line)] bg-[var(--bg)] px-2 py-0.5 text-[0.68rem] uppercase text-muted">
+        {codeLang}
+      </span>
+    </div>
+
+    <button
+      type="button"
+      class="doc-copy-btn mono min-h-[44px] shrink-0 cursor-pointer px-2 text-xs underline underline-offset-4"
+      data-doc-copy={code}
+      data-default-label={c.copyCode}
+      data-copied-label={c.copied}
+      aria-label={c.copyCodeAria(label)}
+    >
+      {c.copyCode}
+    </button>
+  </div>
+
+  <div class="doc-code-scroll">
+    <Code
+      code={code}
+      lang={codeLang as any}
+      themes={{ light: 'github-light', dark: 'github-dark' }}
+      defaultColor={false}
+    />
+  </div>
+</div>
+
+<style>
+  .doc-code-card {
+    max-width: 100%;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .doc-code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.15rem 0.9rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .doc-copy-btn {
+    color: var(--ink);
+    text-decoration-thickness: 1.5px;
+    transition: color 0.2s ease;
+  }
+
+  .doc-copy-btn:hover {
+    color: var(--accent-text);
+  }
+
+  .doc-code-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 1rem 1.1rem;
+  }
+
+  .doc-code-scroll :global(pre.astro-code) {
+    margin: 0;
+    padding: 0;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    background: transparent !important;
+  }
+
+  .doc-code-scroll :global(code) {
+    font-family: inherit;
+  }
+</style>
+
+<script>
+  function setupDocCodeCopy() {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-doc-copy]');
+    buttons.forEach((btn) => {
+      if (btn.dataset.bound === '1') return;
+      btn.dataset.bound = '1';
+      let timerId: number | undefined;
+
+      btn.addEventListener('click', async () => {
+        const snippet = btn.dataset.docCopy;
+        const defaultLabel = btn.dataset.defaultLabel || 'Copy';
+        const copiedLabel = btn.dataset.copiedLabel || 'Copied';
+        if (!snippet) return;
+
+        try {
+          await navigator.clipboard.writeText(snippet);
+          btn.textContent = copiedLabel;
+          if (timerId) window.clearTimeout(timerId);
+          timerId = window.setTimeout(() => {
+            btn.textContent = defaultLabel;
+          }, 2000);
+        } catch {
+          // Clipboard API unavailable
+        }
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', setupDocCodeCopy);
+</script>

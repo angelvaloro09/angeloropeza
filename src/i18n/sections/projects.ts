@@ -47,6 +47,7 @@ export interface ProjectsCopy {
     kind: string;
     alsoInTools: string;
     seeInTools: string;
+    readDocs: string;
     prevProject: string;
     nextProject: string;
     paginationLabel: string;
@@ -109,6 +110,7 @@ export const projectsCopy: Record<Lang, ProjectsCopy> = {
       kind: 'Tipo',
       alsoInTools: 'También listado en el catálogo de herramientas',
       seeInTools: 'Ver en Herramientas',
+      readDocs: 'Leer documentación',
       prevProject: 'Proyecto anterior',
       nextProject: 'Siguiente proyecto',
       paginationLabel: 'Navegación entre proyectos',
@@ -169,6 +171,7 @@ export const projectsCopy: Record<Lang, ProjectsCopy> = {
       kind: 'Kind',
       alsoInTools: 'Also featured in the tools catalog',
       seeInTools: 'See in Tools',
+      readDocs: 'Read documentation',
       prevProject: 'Previous project',
       nextProject: 'Next project',
       paginationLabel: 'Project pagination',

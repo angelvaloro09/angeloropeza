@@ -25,6 +25,14 @@ export function toolsPath(lang: Lang): string {
   return `/${lang}/tools/`;
 }
 
+export function docsIndexPath(lang: Lang): string {
+  return `/${lang}/docs/`;
+}
+
+export function docPath(lang: Lang, slug: string): string {
+  return `/${lang}/docs/${slug}/`;
+}
+
 export function aboutPath(lang: Lang): string {
   return `/${lang}/about/`;
 }
@@ -45,7 +53,7 @@ export function buildSeoUrls(site: URL, lang: Lang, pagePath = '') {
   return { canonical, esUrl, enUrl };
 }
 
-export type NavKey = 'projects' | 'tools' | 'about' | 'contact';
+export type NavKey = 'projects' | 'tools' | 'docs' | 'about' | 'contact';
 
 export interface NavItem {
   key: NavKey;
@@ -58,6 +66,7 @@ export function isNavActive(pagePath: string, key: NavKey): boolean {
   const normalized = normalizePagePath(pagePath);
   if (key === 'projects') return normalized.startsWith('projects');
   if (key === 'tools') return normalized.startsWith('tools');
+  if (key === 'docs') return normalized.startsWith('docs');
   if (key === 'about') return normalized.startsWith('about');
   return false;
 }
@@ -76,6 +85,12 @@ export function getNavItems(lang: Lang, pagePath = ''): NavItem[] {
       href: toolsPath(lang),
       label: tr.nav.tools,
       active: isNavActive(pagePath, 'tools'),
+    },
+    {
+      key: 'docs',
+      href: docsIndexPath(lang),
+      label: tr.nav.docs,
+      active: isNavActive(pagePath, 'docs'),
     },
     {
       key: 'about',

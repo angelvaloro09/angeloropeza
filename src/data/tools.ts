@@ -21,6 +21,8 @@ export interface CommunityTool {
   installSnippet?: string;
   /** Canonical project slug when this tool also has a dedicated project page. */
   projectSlug?: string;
+  /** Canonical library documentation slug when documented under /{lang}/docs/{slug}/. */
+  docsSlug?: string;
   links: {
     repo?: string;
     docs?: string;
@@ -33,6 +35,7 @@ interface ProjectToolOptions {
   highlights?: L[];
   installSnippet?: string;
   docs?: string;
+  docsSlug?: string;
 }
 
 function fromProject(slug: string, extra: ProjectToolOptions): CommunityTool {
@@ -52,6 +55,7 @@ function fromProject(slug: string, extra: ProjectToolOptions): CommunityTool {
     stack: project.stack,
     installSnippet: extra.installSnippet,
     projectSlug: project.slug,
+    docsSlug: extra.docsSlug,
     links: {
       repo: project.links.repo,
       docs: extra.docs,
@@ -96,6 +100,7 @@ export const communityTools: CommunityTool[] = [
     ],
     stack: ['cpp', 'cmake'],
     installSnippet: 'git clone https://github.com/angelvaloro09/cpp-json.git && cd cpp-json && make test',
+    docsSlug: 'cpp-json',
     links: {
       repo: 'https://github.com/angelvaloro09/cpp-json',
       docs: 'https://github.com/angelvaloro09/cpp-json/blob/main/docs/API.md',
@@ -137,6 +142,7 @@ export const communityTools: CommunityTool[] = [
     ],
     stack: ['cpp', 'cmake'],
     installSnippet: 'git clone https://github.com/angelvaloro09/cpp-http-client.git && cd cpp-http-client && make test',
+    docsSlug: 'cpp-http-client',
     links: {
       repo: 'https://github.com/angelvaloro09/cpp-http-client',
       docs: 'https://github.com/angelvaloro09/cpp-http-client/blob/main/docs/API.md',
@@ -144,6 +150,7 @@ export const communityTools: CommunityTool[] = [
   },
   fromProject('etchio-gui', {
     category: 'libraries',
+    docsSlug: 'etchio-gui',
     kind: {
       es: 'Librería de sistemas · GUI en C/C++',
       en: 'Systems Library · C/C++ GUI',

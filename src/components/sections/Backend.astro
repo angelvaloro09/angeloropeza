@@ -1,10 +1,11 @@
 ---
-import { projects } from '@/data/projects';
+import { backendProjects } from '@/data/projects';
 import { getTech } from '@/data/stack';
 import type { Lang } from '@/data/profile';
+import { backendCopy } from '@/i18n/sections/backend';
+import { projectPath } from '@/lib/routes';
 import Doodle from '@/components/ui/Doodle.astro';
 import TechIcon from '@/components/ui/TechIcon.astro';
-import { backendCopy } from '@/i18n/sections/backend';
 
 interface Props {
   lang: Lang;
@@ -13,7 +14,7 @@ interface Props {
 const { lang } = Astro.props;
 const c = backendCopy[lang];
 
-const items = projects.filter((p) => p.backend && p.highlights?.length);
+const items = backendProjects;
 const rotations = ['-0.8deg', '0.7deg', '0.5deg', '-0.6deg', '0.9deg', '-0.4deg'];
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
@@ -41,10 +42,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
               <span aria-hidden="true">{pad(i + 1)}</span>
               <span class="dot-sep" aria-hidden="true"></span>{p.kind[lang]}<span class="dot-sep" aria-hidden="true"></span>{p.year}
             </p>
-            {p.client && <span class="bk-tag mono">Freelance</span>}
+            {p.client && <span class="bk-tag mono">{c.freelance}</span>}
           </div>
 
-          <h3 id={`bk-${p.slug}`} class="display h-card mt-4 font-bold">{p.title}</h3>
+          <h3 id={`bk-${p.slug}`} class="display h-card mt-4 font-bold">
+            <a href={projectPath(lang, p.slug)} class="hover:text-[var(--accent-text)] transition-colors">
+              {p.title}
+            </a>
+          </h3>
           <p class="mt-4 leading-relaxed text-muted">{p.summary[lang]}</p>
 
           <p class="mono mt-6 text-xs text-muted">{c.highlightsLabel}</p>
@@ -57,7 +62,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
             ))}
           </ul>
 
-          <ul class="mt-7 flex flex-wrap gap-x-5 gap-y-3" aria-label="Stack">
+          <ul class="mt-7 flex flex-wrap gap-x-5 gap-y-3" aria-label={c.stackLabel}>
             {p.stack.map((id) => (
               <li class="group inline-flex items-center gap-2 text-sm">
                 <TechIcon id={id} size={20} mono />
@@ -72,7 +77,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
             ) : (
               <span class="mono text-muted">{c.privateCode}</span>
             )}
-            {p.case && <a class="bk-link mono" href={`#case-${p.slug}`}>{c.seeCase} <span aria-hidden="true">↑</span></a>}
+            <a class="bk-link mono" href={projectPath(lang, p.slug)}>{c.seeCase} <span aria-hidden="true">→</span></a>
           </div>
         </article>
       </li>

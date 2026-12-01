@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectsCatalog from '@/components/sections/ProjectsCatalog.astro';
+import Backend from '@/components/sections/Backend.astro';
+import type { Lang } from '@/data/profile';
+import { projectsCopy } from '@/i18n/sections/projects';
+import { LOCALES } from '@/lib/routes';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const copy = projectsCopy[lang];
+---
+
+<BaseLayout
+  lang={lang}
+  title={copy.pageTitle}
+  description={copy.pageDescription}
+  pagePath="projects/"
+>
+  <ProjectsCatalog lang={lang} />
+  <Backend lang={lang} />
+</BaseLayout>

@@ -2,26 +2,23 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from '@/components/sections/Hero.astro';
 import Proof from '@/components/sections/Proof.astro';
-import Work from '@/components/sections/Work.astro';
-import Backend from '@/components/sections/Backend.astro';
-import StackBento from '@/components/sections/StackBento.astro';
-import Education from '@/components/sections/Education.astro';
-import Timeline from '@/components/sections/Timeline.astro';
+import FeaturedWork from '@/components/sections/FeaturedWork.astro';
+import ExploreBand from '@/components/sections/ExploreBand.astro';
 import Contact from '@/components/sections/Contact.astro';
 import type { Lang } from '@/data/profile';
+import { LOCALES } from '@/lib/routes';
 
 export function getStaticPaths() {
-  return [{ params: { lang: 'es' } }, { params: { lang: 'en' } }];
+  return LOCALES.map((lang) => ({ params: { lang } }));
 }
+
 const lang = Astro.params.lang as Lang;
 ---
-<BaseLayout lang={lang}>
+
+<BaseLayout lang={lang} pagePath="">
   <Hero lang={lang} />
   <Proof lang={lang} />
-  <Work lang={lang} />
-  <Backend lang={lang} />
-  <StackBento lang={lang} />
-  <Education lang={lang} />
-  <Timeline lang={lang} />
+  <FeaturedWork lang={lang} />
+  <ExploreBand lang={lang} />
   <Contact lang={lang} />
 </BaseLayout>

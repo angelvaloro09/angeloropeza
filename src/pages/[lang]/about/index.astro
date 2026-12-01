@@ -1,0 +1,108 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Timeline from '@/components/sections/Timeline.astro';
+import StackBento from '@/components/sections/StackBento.astro';
+import Education from '@/components/sections/Education.astro';
+import Avatar from '@/components/ui/Avatar.astro';
+import Doodle from '@/components/ui/Doodle.astro';
+import { profile, type Lang } from '@/data/profile';
+import { aboutCopy } from '@/i18n/sections/about';
+import { contactPath, homePath, LOCALES, projectsPath } from '@/lib/routes';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const c = aboutCopy[lang];
+---
+
+<BaseLayout
+  lang={lang}
+  title={c.pageTitle}
+  description={c.pageDescription}
+  pagePath="about/"
+>
+  <section
+    class="mx-auto max-w-7xl px-6 pb-8 pt-[calc(var(--nav-h)+3rem)] sm:pt-[calc(var(--nav-h)+4.5rem)]"
+    aria-labelledby="about-page-title"
+  >
+    <div class="mb-8">
+      <a class="mono tap inline-flex items-center gap-1.5 text-xs text-muted hover:text-[var(--accent-text)] transition-colors" href={homePath(lang)}>
+        <span aria-hidden="true">←</span>
+        <span>{c.backHome}</span>
+      </a>
+    </div>
+
+    <header class="grid items-center gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-8">
+        <p class="mono mb-4 text-sm text-muted">
+          {c.eyebrow}<span class="dot-sep" aria-hidden="true"></span>{profile.location}
+        </p>
+        <h1 id="about-page-title" class="display h-section-xl font-bold">
+          {c.title.before}<span class="serif-accent relative inline-block font-normal">
+            {c.title.accent}
+            <Doodle kind="squiggle" class="absolute -bottom-3 left-0 w-full text-accent" />
+          </span>
+        </h1>
+        <p class="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
+          {profile.tagline[lang]}
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          <a
+            href={projectsPath(lang)}
+            class="mono inline-flex min-h-[44px] items-center gap-2 rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--ink)] px-5 py-2.5 text-xs sm:text-sm text-[var(--bg)] shadow-[3px_3px_0_var(--accent)] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5"
+          >
+            <span>{c.projectsCta}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href={profile.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={c.githubLabel}
+            class="mono tap rounded-full border border-[var(--ink)] bg-[var(--surface)] px-5 text-xs sm:text-sm shadow-[2px_2px_0_var(--ink)] hover:text-[var(--accent-text)] transition-colors"
+          >
+            <span>GitHub</span>
+            <span aria-hidden="true" class="ml-1.5">↗</span>
+          </a>
+          <a
+            href={profile.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={c.linkedinLabel}
+            class="mono tap rounded-full border border-[var(--ink)] bg-[var(--surface)] px-5 text-xs sm:text-sm shadow-[2px_2px_0_var(--ink)] hover:text-[var(--accent-text)] transition-colors"
+          >
+            <span>LinkedIn</span>
+            <span aria-hidden="true" class="ml-1.5">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="flex justify-start lg:col-span-4 lg:justify-end">
+        <Avatar size={210} lang={lang} class="shadow-[4px_4px_0_var(--ink)]" />
+      </div>
+    </header>
+  </section>
+
+  <Timeline lang={lang} />
+  <StackBento lang={lang} />
+  <Education lang={lang} />
+
+  <section class="mx-auto max-w-7xl px-6 pb-10">
+    <div class="note flex flex-col items-start justify-between gap-6 p-7 md:flex-row md:items-center md:p-9" style="--r:-0.35deg">
+      <div>
+        <h2 class="display h-card font-bold">{c.ctaHeading}</h2>
+        <p class="mt-2 max-w-xl text-base text-muted">{c.ctaBody}</p>
+      </div>
+      <a
+        href={contactPath(lang)}
+        class="mono inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--ink)] px-6 py-3 text-sm text-[var(--bg)] shadow-[3px_3px_0_var(--accent)] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5"
+      >
+        <span>{c.ctaButton}</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

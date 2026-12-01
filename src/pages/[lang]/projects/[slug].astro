@@ -1,0 +1,31 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectDetail from '@/components/sections/ProjectDetail.astro';
+import { profile, projects, type Lang, type Project } from '@/data/profile';
+import { LOCALES } from '@/lib/routes';
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((lang) =>
+    projects.map((project) => ({
+      params: { lang, slug: project.slug },
+      props: { project },
+    })),
+  );
+}
+
+interface Props {
+  project: Project;
+}
+
+const lang = Astro.params.lang as Lang;
+const { project } = Astro.props;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${project.title} — ${profile.name}`}
+  description={project.summary[lang]}
+  pagePath={`projects/${project.slug}/`}
+>
+  <ProjectDetail lang={lang} project={project} />
+</BaseLayout>

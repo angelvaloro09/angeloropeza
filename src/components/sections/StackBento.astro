@@ -1,6 +1,6 @@
 ---
-import { projects } from '@/data/projects';
-import { stackGroups, techList, type GroupId, type TechId } from '@/data/stack';
+import { getTechUsageMap } from '@/data/stats';
+import { stackGroups, techList, type GroupId } from '@/data/stack';
 import type { Lang } from '@/data/profile';
 import Doodle, { type DoodleKind } from '@/components/ui/Doodle.astro';
 import TechIcon from '@/components/ui/TechIcon.astro';
@@ -13,9 +13,7 @@ interface Props {
 const { lang } = Astro.props;
 const c = stackBentoCopy[lang];
 
-// Derived from the project data: how many projects list each technology.
-const usage = new Map<TechId, number>();
-for (const p of projects) for (const id of p.stack) usage.set(id, (usage.get(id) ?? 0) + 1);
+const usage = getTechUsageMap();
 
 const groupIds = Object.keys(stackGroups) as GroupId[];
 const doodles: Record<GroupId, DoodleKind> = {

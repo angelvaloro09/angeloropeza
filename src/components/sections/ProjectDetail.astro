@@ -1,0 +1,336 @@
+---
+import { Image } from 'astro:assets';
+import { getAdjacentProjects, type Project } from '@/data/projects';
+import { getTech } from '@/data/stack';
+import { getToolByProjectSlug } from '@/data/tools';
+import type { Lang } from '@/data/profile';
+import { projectsCopy } from '@/i18n/sections/projects';
+import { homePath, projectPath, projectsPath, toolsPath } from '@/lib/routes';
+import BrowserFrame from '@/components/ui/BrowserFrame.astro';
+import ProjectArt from '@/components/ui/ProjectArt.astro';
+import TechIcon from '@/components/ui/TechIcon.astro';
+
+interface Props {
+  lang: Lang;
+  project: Project;
+}
+
+const { lang, project } = Astro.props;
+const c = projectsCopy[lang];
+const d = c.detail;
+
+const kindText = project.client
+  ? project.kind[lang].replace(/\s*·\s*Freelance$/i, '')
+  : project.kind[lang];
+const coverAlt = project.imageNote
+  ? c.alt.comp(project.title, project.imageNote[lang])
+  : c.alt.screenshot(project.title);
+
+const isBase = project.slug === 'base';
+const brick = isBase ? project.images.extra['art-brick'] : undefined;
+const crowd = isBase ? project.images.extra['art-crowd'] : undefined;
+
+const appIconDefs = [
+  { key: 'icon-polinexu', name: 'PoliNexu' },
+  { key: 'icon-bienescript', name: 'Bienescript' },
+  { key: 'icon-trailers', name: 'Trailers Tracker' },
+];
+const tiles =
+  project.slug === 'mobile'
+    ? appIconDefs.flatMap((def) =>
+        project.images.extra[def.key] ? [{ ...def, img: project.images.extra[def.key] }] : [],
+      )
+    : [];
+const tileRotations = ['-5deg', '3deg', '-2deg'];
+
+const matchingTool = getToolByProjectSlug(project.slug);
+const { prev, next } = getAdjacentProjects(project.slug);
+---
+
+<article
+  class="mx-auto max-w-7xl px-6 pb-16 pt-[calc(var(--nav-h)+3rem)] sm:pt-[calc(var(--nav-h)+4.5rem)]"
+  aria-labelledby="project-detail-title"
+>
+  <nav class="mb-8 flex flex-wrap items-center justify-between gap-4" aria-label={d.breadcrumbLabel}>
+    <ol class="mono m-0 flex flex-wrap items-center gap-2 p-0 text-xs text-muted list-none">
+      <li>
+        <a href={homePath(lang)} class="tap hover:text-[var(--accent-text)] transition-colors">{d.home}</a>
+      </li>
+      <li aria-hidden="true">/</li>
+      <li>
+        <a href={projectsPath(lang)} class="tap hover:text-[var(--accent-text)] transition-colors">{d.projects}</a>
+      </li>
+      <li aria-hidden="true">/</li>
+      <li aria-current="page" class="text-[var(--ink)]">{project.title}</li>
+    </ol>
+
+    <a href={projectsPath(lang)} class="mono tap text-xs text-muted hover:text-[var(--accent-text)] transition-colors">
+      <span aria-hidden="true">←</span>
+      <span class="ml-1.5">{d.backToProjects}</span>
+    </a>
+  </nav>
+
+  <header class="mb-10 md:mb-14">
+    <p class="mono text-sm text-muted">
+      <span class="dot-sep">{kindText}</span><span>{project.year}</span>
+    </p>
+
+    <h1 id="project-detail-title" class="display h-section-xl mt-4 font-bold">
+      {project.title}
+    </h1>
+
+    <div class="mt-5 flex flex-wrap items-center gap-2.5">
+      {project.status !== 'shipped' && (
+        <span class="mono inline-flex items-center gap-2 rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--accent-soft)] px-3 py-1 text-xs">
+          {c.status[project.status]}
+        </span>
+      )}
+      {project.client && (
+        <span class="mono rounded-md border border-dashed border-[var(--ink)] px-2.5 py-0.5 text-xs">
+          {c.freelance}
+        </span>
+      )}
+      {project.backend && (
+        <span class="mono rounded-md border border-dashed border-[var(--ink)] px-2.5 py-0.5 text-xs">
+          {c.backendTag}
+        </span>
+      )}
+    </div>
+
+    {project.role && (
+      <p class="mono mt-5 text-sm">
+        <span class="text-muted">{d.role}</span>
+        <span class="mx-2 text-muted" aria-hidden="true">/</span>
+        <span>{project.role[lang]}</span>
+      </p>
+    )}
+
+    <div class="mt-7 flex flex-wrap items-center gap-4">
+      {project.links.repo && (
+        <a
+          class="mono inline-flex min-h-[44px] items-center gap-2 rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--ink)] px-5 py-2.5 text-xs sm:text-sm text-[var(--bg)] shadow-[3px_3px_0_var(--accent)] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5"
+          href={project.links.repo}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>{c.viewCode}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
+      {project.links.live && (
+        <a
+          class="mono inline-flex min-h-[44px] items-center gap-2 rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--surface)] px-5 py-2.5 text-xs sm:text-sm text-[var(--ink)] shadow-[3px_3px_0_var(--ink)] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5"
+          href={project.links.live}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>{c.viewLive}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
+      {matchingTool && (
+        <a
+          class="mono tap rounded-full border border-[var(--ink)] bg-[var(--surface)] px-4 text-xs sm:text-sm hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-colors"
+          href={toolsPath(lang)}
+        >
+          <span>{d.seeInTools}</span>
+          <span aria-hidden="true" class="ml-1.5">→</span>
+        </a>
+      )}
+      {!project.links.repo && !project.links.live && project.status !== 'concept' && (
+        <span class="mono inline-flex items-center gap-2 text-xs sm:text-sm text-muted">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="7" width="10" height="7" rx="1.5" />
+            <path d="M5 7V5a3 3 0 0 1 6 0v2" />
+          </svg>
+          <span>{c.privateCode}</span>
+        </span>
+      )}
+    </div>
+  </header>
+
+  <!-- Hero Visual -->
+  <figure class="mb-14">
+    {project.images.cover ? (
+      <div class="relative">
+        <BrowserFrame
+          image={project.images.cover}
+          alt={coverAlt}
+          address={project.title}
+          widths={[640, 960, 1280]}
+          sizes="(min-width: 1280px) 1200px, 100vw"
+          loading="eager"
+        />
+        {(brick || crowd) && (
+          <div class="mt-6 grid grid-cols-2 gap-6 sm:max-w-md">
+            {brick && (
+              <div class="rounded-[14px] border-[1.5px] border-[var(--ink)] bg-[#f7f5f0] p-3 shadow-[3px_3px_0_var(--ink)]">
+                <Image
+                  src={brick}
+                  alt={c.alt.artBrick}
+                  widths={[200, 320]}
+                  sizes="180px"
+                  loading="lazy"
+                  decoding="async"
+                  class="block h-auto w-full mix-blend-multiply"
+                />
+              </div>
+            )}
+            {crowd && (
+              <div class="rounded-[14px] border-[1.5px] border-[var(--ink)] bg-[#f7f5f0] p-3 shadow-[3px_3px_0_var(--ink)]">
+                <Image
+                  src={crowd}
+                  alt={c.alt.artCrowd}
+                  widths={[160, 240]}
+                  sizes="160px"
+                  loading="lazy"
+                  decoding="async"
+                  class="block h-auto w-full mix-blend-multiply"
+                />
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    ) : tiles.length > 0 ? (
+      <div class="flex flex-wrap items-center justify-center gap-6 rounded-[14px] border-[1.5px] border-[var(--ink)] bg-[var(--surface)] p-10 shadow-[4px_4px_0_var(--ink)]">
+        {tiles.map((t, k) => (
+          <div class="flex flex-col items-center gap-3">
+            <div
+              class="h-24 w-24 overflow-hidden rounded-[22%] border-[1.5px] border-[var(--ink)] bg-[var(--surface)] shadow-[3px_3px_0_var(--ink)]"
+              style={`transform: rotate(${tileRotations[k % 3]})`}
+            >
+              <Image
+                src={t.img}
+                alt={c.alt.appIcon(t.name)}
+                widths={[96, 192]}
+                sizes="96px"
+                loading="eager"
+                decoding="async"
+                class="block h-full w-full object-cover"
+              />
+            </div>
+            <span class="mono text-xs text-muted">{t.name}</span>
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div class="max-w-3xl">
+        <ProjectArt slug={project.slug} title={project.title} kind={kindText} stack={project.stack} decorative />
+      </div>
+    )}
+
+    {(project.imageNote || isBase) && (
+      <figcaption class="mono mt-3 flex flex-col gap-1 text-xs text-muted">
+        {project.imageNote && <span>{project.imageNote[lang]}</span>}
+        {isBase && <span>{c.baseCredit}</span>}
+      </figcaption>
+    )}
+  </figure>
+
+  <!-- Main Content & Tech Sheet -->
+  <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+    <div class="space-y-10 lg:col-span-7">
+      <section aria-labelledby="overview-heading">
+        <h2 id="overview-heading" class="display h-card font-bold">{d.overviewHeading}</h2>
+        <p class="mt-4 text-lg leading-relaxed text-muted">{project.summary[lang]}</p>
+      </section>
+
+      {project.highlights && project.highlights.length > 0 && (
+        <section class="note p-6 md:p-8" style="--r:-0.35deg" aria-labelledby="highlights-heading">
+          <h2 id="highlights-heading" class="display h-card-sm font-bold">{d.highlightsHeading}</h2>
+          <ul class="mt-4 space-y-3">
+            {project.highlights.map((item) => (
+              <li class="flex gap-3 text-base leading-relaxed">
+                <span class="mono shrink-0 text-[var(--accent-text)]" aria-hidden="true">→</span>
+                <span>{item[lang]}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+
+    <aside class="lg:col-span-5">
+      <div class="note sticky top-24 space-y-6 p-6 md:p-8" style="--r:0.4deg">
+        <h2 class="display h-card-sm font-bold">{d.metaHeading}</h2>
+
+        <dl class="mono space-y-3 border-t border-[var(--line)] pt-4 text-sm">
+          <div class="flex justify-between gap-4">
+            <dt class="text-muted">{d.kind}</dt>
+            <dd class="text-right">{kindText}</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-muted">{d.year}</dt>
+            <dd class="text-right">{project.year}</dd>
+          </div>
+          {project.role && (
+            <div class="flex justify-between gap-4">
+              <dt class="text-muted">{d.role}</dt>
+              <dd class="text-right">{project.role[lang]}</dd>
+            </div>
+          )}
+        </dl>
+
+        {project.stack.length > 0 && (
+          <div class="border-t border-[var(--line)] pt-5">
+            <h3 class="mono text-xs uppercase tracking-wider text-muted">{d.stackHeading}</h3>
+            <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-3" aria-label={d.stackHeading}>
+              {project.stack.map((id) => (
+                <li class="group inline-flex items-center gap-2 text-sm">
+                  <TechIcon id={id} size={22} mono />
+                  <span>{getTech(id)?.name ?? id}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </aside>
+  </div>
+
+  <!-- Screenshot Gallery -->
+  {project.images.shots.length > 0 && (
+    <section class="mt-16 border-t border-[var(--line)] pt-12" aria-labelledby="gallery-heading">
+      <h2 id="gallery-heading" class="display h-card font-bold">{d.galleryHeading}</h2>
+      <div class="mt-8 grid gap-8 md:grid-cols-2">
+        {project.images.shots.map((shot, idx) => (
+          <figure class="note p-3" style={`--r:${idx % 2 === 0 ? '-0.4deg' : '0.45deg'}`}>
+            <Image
+              src={shot}
+              alt={c.alt.shot(project.title, idx + 2)}
+              widths={[480, 760, 1080]}
+              sizes="(min-width: 768px) 560px, 100vw"
+              loading="lazy"
+              decoding="async"
+              class="block aspect-[16/10] w-full rounded-[8px] object-cover object-top"
+            />
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Prev / Next Pagination -->
+  <nav class="mt-16 border-t border-[var(--line)] pt-10" aria-label={d.paginationLabel}>
+    <div class="grid gap-6 sm:grid-cols-2">
+      <a
+        href={projectPath(lang, prev.slug)}
+        class="note flex flex-col justify-between p-6 hover:text-[var(--accent-text)] transition-colors"
+        style="--r:-0.35deg"
+      >
+        <span class="mono text-xs text-muted">← {d.prevProject}</span>
+        <span class="display h-card-sm mt-2 font-bold">{prev.title}</span>
+      </a>
+
+      <a
+        href={projectPath(lang, next.slug)}
+        class="note flex flex-col items-end justify-between p-6 text-right hover:text-[var(--accent-text)] transition-colors"
+        style="--r:0.35deg"
+      >
+        <span class="mono text-xs text-muted">{d.nextProject} →</span>
+        <span class="display h-card-sm mt-2 font-bold">{next.title}</span>
+      </a>
+    </div>
+  </nav>
+</article>

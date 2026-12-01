@@ -2,7 +2,16 @@ import type { Lang } from '@/data/profile';
 
 export const ui = {
   es: {
-    nav: { work: 'Proyectos', backend: 'Backend', stack: 'Stack', path: 'Trayectoria', contact: 'Contacto' },
+    nav: {
+      label: 'Principal',
+      work: 'Proyectos',
+      backend: 'Backend',
+      stack: 'Stack',
+      path: 'Trayectoria',
+      tools: 'Herramientas',
+      contact: 'Contacto',
+    },
+    themeToggle: 'Cambiar tema',
     hero: { cta: 'Ver proyectos', scroll: 'Desplázate' },
     work: 'Proyectos destacados',
     stack: 'Stack y expertise',
@@ -15,7 +24,16 @@ export const ui = {
     footer: 'Hecho con Astro',
   },
   en: {
-    nav: { work: 'Work', backend: 'Backend', stack: 'Stack', path: 'Path', contact: 'Contact' },
+    nav: {
+      label: 'Primary',
+      work: 'Work',
+      backend: 'Backend',
+      stack: 'Stack',
+      path: 'Path',
+      tools: 'Tools',
+      contact: 'Contact',
+    },
+    themeToggle: 'Toggle theme',
     hero: { cta: 'View work', scroll: 'Scroll' },
     work: 'Featured work',
     stack: 'Stack & expertise',

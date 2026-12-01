@@ -1,0 +1,281 @@
+---
+import type { Lang } from '@/data/profile';
+import { getTech } from '@/data/stack';
+import { getAdjacentDocs, libraryDocs, type LibraryDoc } from '@/data/docs';
+import { docsCopy } from '@/i18n/sections/docs';
+import { docPath, docsIndexPath, homePath, projectPath } from '@/lib/routes';
+import TechIcon from '@/components/ui/TechIcon.astro';
+import DocSectionView from './DocSectionView.astro';
+
+interface Props {
+  lang: Lang;
+  doc: LibraryDoc;
+}
+
+const { lang, doc } = Astro.props;
+const c = docsCopy[lang];
+const { prev, next } = getAdjacentDocs(doc.slug);
+---
+
+<article
+  class="mx-auto max-w-7xl px-6 pb-16 pt-[calc(var(--nav-h)+3rem)] sm:pt-[calc(var(--nav-h)+4.5rem)]"
+  aria-labelledby="library-doc-title"
+>
+  <nav class="mb-8 flex flex-wrap items-center justify-between gap-4" aria-label={c.breadcrumbLabel}>
+    <ol class="mono m-0 flex flex-wrap items-center gap-2 p-0 text-xs text-muted list-none">
+      <li>
+        <a href={homePath(lang)} class="tap hover:text-[var(--accent-text)] transition-colors">{c.home}</a>
+      </li>
+      <li aria-hidden="true">/</li>
+      <li>
+        <a href={docsIndexPath(lang)} class="tap hover:text-[var(--accent-text)] transition-colors">{c.docs}</a>
+      </li>
+      <li aria-hidden="true">/</li>
+      <li aria-current="page" class="text-[var(--ink)]">{doc.name}</li>
+    </ol>
+
+    <a href={docsIndexPath(lang)} class="mono tap text-xs text-muted hover:text-[var(--accent-text)] transition-colors">
+      <span aria-hidden="true">←</span>
+      <span class="ml-1.5">{c.backToDocs}</span>
+    </a>
+  </nav>
+
+  <header class="mb-10">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <span class="mono rounded-full border border-[var(--ink)] bg-[var(--surface)] px-3 py-0.5 text-xs">
+        {doc.version}
+      </span>
+      <span class="mono rounded-full border border-[var(--ink)] bg-[var(--surface)] px-3 py-0.5 text-xs">
+        {doc.license}
+      </span>
+      <span class="mono rounded-full border border-[var(--ink)] bg-[var(--surface)] px-3 py-0.5 text-xs">
+        {doc.language}
+      </span>
+      <span class="mono rounded-full border border-[var(--ink)] bg-[var(--accent-soft)] px-3 py-0.5 text-xs">
+        {c.statusLabels[doc.status]}
+      </span>
+      {doc.visibility === 'private' && (
+        <span class="mono rounded-md border border-dashed border-[var(--ink)] px-2.5 py-0.5 text-xs">
+          {c.privateRepo}
+        </span>
+      )}
+    </div>
+
+    <h1 id="library-doc-title" class="display h-section-xl mt-5 font-bold">
+      {doc.name}
+    </h1>
+
+    <p class="mt-4 max-w-3xl text-xl leading-relaxed text-[var(--ink)]">
+      {doc.tagline[lang]}
+    </p>
+    <p class="mt-3 max-w-3xl text-base leading-relaxed text-muted">
+      {doc.summary[lang]}
+    </p>
+
+    <div class="mt-6 flex flex-wrap items-center gap-4">
+      {doc.repoUrl && (
+        <a
+          href={doc.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mono inline-flex min-h-[44px] items-center gap-2 rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--ink)] px-5 py-2.5 text-xs sm:text-sm text-[var(--bg)] shadow-[3px_3px_0_var(--accent)] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5"
+        >
+          <span>{c.publicRepo}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
+      {doc.externalApiUrl && (
+        <a
+          href={doc.externalApiUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mono tap rounded-full border border-[var(--ink)] bg-[var(--surface)] px-4 text-xs sm:text-sm hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-colors"
+        >
+          <span>{c.externalApiRef}</span>
+          <span aria-hidden="true" class="ml-1.5">↗</span>
+        </a>
+      )}
+      {doc.projectSlug && (
+        <a
+          href={projectPath(lang, doc.projectSlug)}
+          class="mono tap rounded-full border border-[var(--ink)] bg-[var(--surface)] px-4 text-xs sm:text-sm hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-colors"
+        >
+          <span>{c.seeProjectCase}</span>
+          <span aria-hidden="true" class="ml-1.5">→</span>
+        </a>
+      )}
+      <ul class="flex flex-wrap items-center gap-4 pl-1">
+        {doc.stack.map((id) => (
+          <li class="group inline-flex items-center gap-1.5 text-sm">
+            <TechIcon id={id} size={20} mono />
+            <span>{getTech(id)?.name ?? id}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </header>
+
+  <!-- Mobile collapsible TOC (native <details>) -->
+  <details class="doc-mobile-toc mb-8 rounded-[12px] border-[1.5px] border-[var(--ink)] bg-[var(--surface)] p-4 lg:hidden">
+    <summary class="mono cursor-pointer list-none font-medium text-sm text-[var(--ink)]">
+      {c.tocMobileToggle} ({doc.sections.length})
+    </summary>
+    <nav class="mt-3 border-t border-[var(--line)] pt-3" aria-label={c.onThisPage}>
+      <ol class="m-0 list-none space-y-1 p-0">
+        {doc.sections.map((sec, idx) => (
+          <li>
+            <a
+              href={`#${sec.id}`}
+              class="mono tap text-xs text-muted hover:text-[var(--accent-text)] transition-colors"
+            >
+              <span class="mr-2 text-[var(--accent-text)]">{String(idx + 1).padStart(2, '0')}</span>
+              <span>{sec.title[lang]}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </details>
+
+  <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
+    <div class="min-w-0 space-y-12">
+      <!-- Requirements card -->
+      <section class="note p-6 md:p-7" style="--r:-0.3deg" aria-labelledby="doc-req-heading">
+        <h2 id="doc-req-heading" class="display h-card-sm font-bold">{c.requirementsHeading}</h2>
+        <ul class="mt-4 space-y-2.5">
+          {doc.requirements.map((req) => (
+            <li class="flex gap-3 text-sm sm:text-base leading-relaxed text-muted">
+              <span class="mono shrink-0 text-[var(--accent-text)]" aria-hidden="true">→</span>
+              <span>{req[lang]}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {doc.sections.map((section) => (
+        <DocSectionView lang={lang} section={section} />
+      ))}
+
+      <!-- Prev / Next pagination -->
+      <nav class="border-t border-[var(--line)] pt-10" aria-label={c.paginationLabel}>
+        <div class="grid gap-6 sm:grid-cols-2">
+          <a
+            href={docPath(lang, prev.slug)}
+            class="note flex flex-col justify-between p-6 hover:text-[var(--accent-text)] transition-colors"
+            style="--r:-0.35deg"
+          >
+            <span class="mono text-xs text-muted">← {c.prevDoc}</span>
+            <span class="display h-card-sm mt-2 font-bold">{prev.name}</span>
+          </a>
+
+          <a
+            href={docPath(lang, next.slug)}
+            class="note flex flex-col items-end justify-between p-6 text-right hover:text-[var(--accent-text)] transition-colors"
+            style="--r:0.35deg"
+          >
+            <span class="mono text-xs text-muted">{c.nextDoc} →</span>
+            <span class="display h-card-sm mt-2 font-bold">{next.name}</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Desktop Sticky TOC -->
+    <aside class="hidden lg:block sticky top-24 space-y-6">
+      <div class="rounded-[14px] border-[1.5px] border-[var(--ink)] bg-[var(--surface)] p-5 shadow-[3px_3px_0_var(--ink)]">
+        <p class="mono text-xs font-semibold uppercase tracking-wider text-muted">{c.onThisPage}</p>
+        <nav class="mt-3" aria-label={c.onThisPage}>
+          <ol class="m-0 list-none space-y-1 p-0">
+            {doc.sections.map((sec) => (
+              <li>
+                <a
+                  href={`#${sec.id}`}
+                  data-toc-link={sec.id}
+                  class="doc-toc-link mono block rounded-md px-2 py-1.5 text-xs text-muted hover:text-[var(--ink)] transition-colors"
+                >
+                  {sec.title[lang]}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <div class="mt-5 border-t border-[var(--line)] pt-4">
+          <p class="mono text-xs uppercase tracking-wider text-muted">{c.otherLibraries}</p>
+          <ul class="mt-2.5 space-y-1.5">
+            {libraryDocs.map((item) => (
+              <li>
+                <a
+                  href={docPath(lang, item.slug)}
+                  aria-current={item.slug === doc.slug ? 'page' : undefined}
+                  class="doc-lib-switch mono block text-xs hover:text-[var(--accent-text)] transition-colors"
+                >
+                  {item.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </aside>
+  </div>
+</article>
+
+<style>
+  .doc-toc-link[data-active='true'],
+  .doc-lib-switch[aria-current='page'] {
+    color: var(--accent-text);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
+  }
+</style>
+
+<script>
+  let tocObserver: IntersectionObserver | null = null;
+
+  function cleanupDocToc() {
+    if (tocObserver) {
+      tocObserver.disconnect();
+      tocObserver = null;
+    }
+  }
+
+  function setupDocToc() {
+    cleanupDocToc();
+    const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    if (tocLinks.length === 0) return;
+
+    const sections = tocLinks
+      .map((link) => document.getElementById(link.dataset.tocLink || ''))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (sections.length === 0) return;
+
+    const setActive = (id: string) => {
+      tocLinks.forEach((link) => {
+        link.dataset.active = link.dataset.tocLink === id ? 'true' : 'false';
+      });
+    };
+
+    setActive(sections[0].id);
+
+    tocObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          setActive(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-18% 0px -65% 0px', threshold: 0 },
+    );
+
+    sections.forEach((sec) => tocObserver?.observe(sec));
+  }
+
+  document.addEventListener('astro:before-preparation', cleanupDocToc);
+  document.addEventListener('astro:page-load', setupDocToc);
+</script>

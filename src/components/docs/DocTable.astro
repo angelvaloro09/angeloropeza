@@ -1,0 +1,175 @@
+---
+import type { Lang } from '@/data/profile';
+import type { DocTable, L } from '@/data/docs';
+
+interface Props {
+  lang: Lang;
+  table: DocTable;
+}
+
+const { lang, table } = Astro.props;
+const resolve = (val: string | L) => (typeof val === 'string' ? val : val[lang]);
+const headers = table.headers.map((h) => h[lang]);
+---
+
+<div tabindex="0" role="region" aria-labelledby={table.id} class="doc-table-wrap">
+  <table class="doc-table">
+    <caption id={table.id} class="mono text-xs text-muted">
+      {table.caption[lang]}
+    </caption>
+    <thead>
+      <tr>
+        {headers.map((header) => (
+          <th scope="col" class="mono text-xs uppercase tracking-wider text-muted">
+            {header}
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {table.rows.map((row) => (
+        <tr>
+          {row.cells.map((cell, colIdx) => {
+            const text = resolve(cell);
+            if (colIdx === 0) {
+              return (
+                <th scope="row" class:list={[row.monoFirst && 'mono text-xs sm:text-sm']}>
+                  {text}
+                </th>
+              );
+            }
+            return (
+              <td data-label={headers[colIdx]}>
+                {text}
+              </td>
+            );
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .doc-table-wrap {
+    overflow: auto;
+    max-inline-size: 100%;
+    container-type: inline-size;
+    border: 1.5px solid var(--ink);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .doc-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .doc-table caption {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .doc-table thead th {
+    padding: 0.7rem 1rem;
+    background: var(--bg);
+    border-bottom: 1.5px solid var(--ink);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .doc-table tbody th,
+  .doc-table tbody td {
+    padding: 0.75rem 1rem;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .doc-table tbody th {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .doc-table tbody td {
+    color: var(--muted);
+  }
+
+  .doc-table tbody tr:last-child th,
+  .doc-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  @container (width < 560px) {
+    .doc-table-wrap {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .doc-table,
+    .doc-table thead,
+    .doc-table tbody,
+    .doc-table tr,
+    .doc-table th,
+    .doc-table td {
+      display: block;
+    }
+
+    .doc-table caption {
+      padding: 0 0 0.75rem;
+      background: transparent;
+      border-bottom: 0;
+    }
+
+    .doc-table thead {
+      display: none;
+    }
+
+    .doc-table tbody tr {
+      margin-block-end: 0.9rem;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1.5px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .doc-table tbody tr:last-child {
+      margin-block-end: 0;
+    }
+
+    .doc-table tbody th {
+      padding: 0.75rem 0.95rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .doc-table tbody td {
+      padding: 0.65rem 0.95rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .doc-table tbody td:last-child {
+      border-bottom: 0;
+    }
+
+    .doc-table tbody td::before {
+      content: attr(data-label) ': ';
+      display: block;
+      margin-bottom: 0.2rem;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+  }
+</style>

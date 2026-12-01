@@ -1,0 +1,202 @@
+---
+import type { Lang } from '@/data/profile';
+import type { CodeTab, L } from '@/data/docs';
+import DocCodeBlock from './DocCodeBlock.astro';
+
+interface Props {
+  lang: Lang;
+  id: string;
+  ariaLabel: L;
+  tabs: CodeTab[];
+}
+
+const { lang, id, ariaLabel, tabs } = Astro.props;
+---
+
+<div class="doc-tabs" data-doc-tabs>
+  <div
+    class="doc-tablist"
+    role="tablist"
+    aria-label={ariaLabel[lang]}
+    {...({ focusgroup: 'tablist nomemory' } as Record<string, string>)}
+  >
+    {tabs.map((tab, idx) => {
+      const isFirst = idx === 0;
+      const tabId = `${id}-tab-${tab.id}`;
+      return (
+        <button
+          type="button"
+          role="tab"
+          id={tabId}
+          aria-selected={isFirst ? 'true' : 'false'}
+          tabindex={isFirst ? 0 : -1}
+          class="doc-tab mono"
+          {...((isFirst ? { focusgroupstart: '' } : {}) as Record<string, string>)}
+        >
+          {tab.label[lang]}
+        </button>
+      );
+    })}
+  </div>
+
+  <div class="doc-tab-panels">
+    {tabs.map((tab, idx) => {
+      const isFirst = idx === 0;
+      const tabId = `${id}-tab-${tab.id}`;
+      return (
+        <div
+          role="tabpanel"
+          aria-labelledby={tabId}
+          tabindex={isFirst ? 0 : undefined}
+          class="doc-tab-panel"
+          {...((!isFirst ? { hidden: 'until-found' } : {}) as Record<string, string>)}
+        >
+          <div class="doc-tab-panel-inner">
+            {tab.caption && (
+              <p class="mb-3 text-sm leading-relaxed text-muted">{tab.caption[lang]}</p>
+            )}
+            <DocCodeBlock
+              lang={lang}
+              code={tab.code}
+              codeLang={tab.lang}
+              filename={tab.filename}
+            />
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</div>
+
+<style>
+  .doc-tabs {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .doc-tablist {
+    display: flex;
+    align-items: stretch;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scroll-snap-type: inline proximity;
+    scrollbar-width: none;
+    border-bottom: 1.5px solid var(--line);
+    margin-bottom: 1rem;
+  }
+
+  .doc-tablist::-webkit-scrollbar {
+    display: none;
+  }
+
+  .doc-tab {
+    position: relative;
+    flex: none;
+    min-height: 44px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    white-space: nowrap;
+    scroll-snap-align: start;
+    transition: color 0.2s ease;
+  }
+
+  .doc-tab:hover {
+    color: var(--ink);
+  }
+
+  .doc-tab[aria-selected='true'] {
+    color: var(--accent-text);
+  }
+
+  .doc-tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 3px solid var(--accent-text);
+  }
+
+  .doc-tab-panels {
+    min-width: 0;
+  }
+
+  .doc-tab-panel {
+    min-width: 0;
+  }
+
+  .doc-tab-panel-inner {
+    min-width: 0;
+  }
+</style>
+
+<script>
+  function setupDocTabs() {
+    const groups = document.querySelectorAll<HTMLElement>('[data-doc-tabs]');
+
+    groups.forEach((group) => {
+      if (group.dataset.bound === '1') return;
+      group.dataset.bound = '1';
+
+      const tabs = Array.from(group.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+      const panels = Array.from(group.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+
+      function selectTab(nextTab: HTMLButtonElement, moveFocus = false) {
+        const nextIdx = tabs.indexOf(nextTab);
+        if (nextIdx === -1) return;
+
+        tabs.forEach((tab, idx) => {
+          const selected = idx === nextIdx;
+          tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+          tab.setAttribute('tabindex', selected ? '0' : '-1');
+          tab.toggleAttribute('focusgroupstart', selected);
+
+          const panel = panels[idx];
+          if (panel) {
+            if (selected) {
+              panel.removeAttribute('hidden');
+              panel.setAttribute('tabindex', '0');
+            } else {
+              (panel as unknown as { hidden: boolean | string }).hidden = 'until-found';
+              panel.removeAttribute('tabindex');
+            }
+          }
+        });
+
+        nextTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (moveFocus) nextTab.focus();
+      }
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => selectTab(tab, false));
+
+        tab.addEventListener('keydown', (event) => {
+          let targetIdx: number | null = null;
+          if (event.key === 'ArrowRight') targetIdx = (idx + 1) % tabs.length;
+          else if (event.key === 'ArrowLeft') targetIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (event.key === 'Home') targetIdx = 0;
+          else if (event.key === 'End') targetIdx = tabs.length - 1;
+
+          if (targetIdx !== null) {
+            event.preventDefault();
+            selectTab(tabs[targetIdx], true);
+          }
+        });
+      });
+
+      group.addEventListener('beforematch', (event) => {
+        const matchedPanel = event.target instanceof HTMLElement
+          ? event.target.closest<HTMLElement>('[role="tabpanel"]')
+          : null;
+        if (!matchedPanel) return;
+        const labelId = matchedPanel.getAttribute('aria-labelledby');
+        const matchedTab = tabs.find((t) => t.id === labelId);
+        if (matchedTab) selectTab(matchedTab, false);
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', setupDocTabs);
+</script>

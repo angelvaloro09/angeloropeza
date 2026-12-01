@@ -3,13 +3,18 @@ import '@/styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import type { Lang } from '@/data/profile';
 import { profile } from '@/data/profile';
-import { t, other } from '@/i18n/ui';
+import { t } from '@/i18n/ui';
+import { buildSeoUrls } from '@/lib/routes';
+import SiteHeader from '@/components/layout/SiteHeader.astro';
+import MobileDrawer from '@/components/layout/MobileDrawer.astro';
+import SiteFooter from '@/components/layout/SiteFooter.astro';
 
 interface Props {
   lang: Lang;
   title?: string;
   description?: string;
   pagePath?: string;
+  noindex?: boolean;
 }
 
 const {
@@ -17,30 +22,49 @@ const {
   title = `${profile.name} — ${profile.role[lang]}`,
   description = profile.tagline[lang],
   pagePath = '',
+  noindex = false,
 } = Astro.props;
 
 const tr = t(lang);
-const alt = other(lang);
 const site = Astro.site ?? new URL('https://angeloropeza.me');
-const normalizedPath = pagePath.replace(/^\/+/, '');
-const canonical = new URL(`/${lang}/${normalizedPath}`, site).href;
-const esUrl = new URL(`/es/${normalizedPath}`, site).href;
-const enUrl = new URL(`/en/${normalizedPath}`, site).href;
+const { canonical, esUrl, enUrl } = buildSeoUrls(site, lang, pagePath);
 const ogImage = new URL('/brand/avatar-noanoa.jpeg', site).href;
-const isToolsPage = normalizedPath.startsWith('tools');
 ---
 <!doctype html>
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        const stored = localStorage.getItem('theme');
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (stored === 'dark' || stored === 'light') {
+          if (meta) meta.setAttribute('content', stored);
+          document.documentElement.dataset.theme = stored;
+        } else {
+          if (meta) meta.setAttribute('content', 'light dark');
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = prefersDark ? 'dark' : 'light';
+        }
+      } catch {
+        // Fallback when storage is blocked
+      }
+    </script>
     <meta name="description" content={description} />
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="es" href={esUrl} />
-    <link rel="alternate" hreflang="en" href={enUrl} />
-    <link rel="alternate" hreflang="x-default" href={esUrl} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={canonical} />
+        <link rel="alternate" hreflang="es" href={esUrl} />
+        <link rel="alternate" hreflang="en" href={enUrl} />
+        <link rel="alternate" hreflang="x-default" href={esUrl} />
+      </>
+    )}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -51,98 +75,193 @@ const isToolsPage = normalizedPath.startsWith('tools');
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
-    <script is:inline>
-      const s = localStorage.getItem('theme');
-      if (s) document.documentElement.dataset.theme = s;
-    </script>
     <ClientRouter />
   </head>
-  <body>
+  <body
+    data-to-dark-label={tr.themeToggle.toDark}
+    data-to-light-label={tr.themeToggle.toLight}
+  >
+    <div id="top"></div>
     <div aria-hidden="true" class="paper-grain pointer-events-none fixed inset-0 z-50 select-none opacity-[0.04]"></div>
-    <header id="site-header" class="fixed inset-x-0 top-0 z-40 transition-all duration-300">
-      <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5">
-        <a href={`/${lang}/`} class="mono tap shrink-0 text-sm whitespace-nowrap">{profile.name}</a>
-        <div class="mono flex items-center gap-4 text-xs sm:gap-6 sm:text-sm">
-          <nav class="flex items-center gap-5 md:gap-7" aria-label={tr.nav.label}>
-            <a class="tap hidden md:inline-flex" href={`/${lang}/#work`}>{tr.nav.work}</a>
-            <a class="tap hidden md:inline-flex" href={`/${lang}/#backend`}>{tr.nav.backend}</a>
-            <a class="tap hidden md:inline-flex" href={`/${lang}/#stack`}>{tr.nav.stack}</a>
-            <a class="tap hidden md:inline-flex" href={`/${lang}/#path`}>{tr.nav.path}</a>
-            <a
-              href={`/${lang}/tools/`}
-              aria-current={isToolsPage ? 'page' : undefined}
-              class="nav-current-link tap whitespace-nowrap"
-            >
-              {tr.nav.tools}
-            </a>
-            <a class="tap hidden md:inline-flex" href={`/${lang}/#contact`}>{tr.nav.contact}</a>
-          </nav>
-          <a href={`/${alt}/${normalizedPath}`} hreflang={alt} class="tap uppercase">{alt}</a>
-          <button id="theme-toggle" type="button" class="tap min-w-[44px] justify-center cursor-pointer" aria-label={tr.themeToggle}>◐</button>
-        </div>
-      </div>
-    </header>
+    <SiteHeader lang={lang} pagePath={pagePath} />
+    <MobileDrawer lang={lang} pagePath={pagePath} />
     <main><slot /></main>
-    <style>
-      .nav-current-link[aria-current='page'] {
-        color: var(--accent-text);
-        text-decoration: underline;
-        text-underline-offset: 5px;
-        text-decoration-thickness: 1.5px;
-      }
-    </style>
+    <SiteFooter lang={lang} pagePath={pagePath} />
+
     <script>
       import Lenis from 'lenis';
       import gsap from 'gsap';
       import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-      function init() {
-        const header = document.getElementById('site-header')!;
-        const onScroll = () => {
-          const scrolled = window.scrollY > 40;
-          header.style.backdropFilter = scrolled ? 'blur(14px)' : 'none';
-          header.style.background = scrolled ? 'color-mix(in srgb, var(--bg) 70%, transparent)' : 'transparent';
-          header.style.borderBottom = scrolled ? '1px solid var(--line)' : '1px solid transparent';
-        };
-        if (!header.dataset.scrollBound) {
-          header.dataset.scrollBound = '1';
-          window.addEventListener('scroll', onScroll, { passive: true });
+      let activeLenis: Lenis | null = null;
+      let activeRaf: ((time: number) => void) | null = null;
+      let activeScrollHandler: (() => void) | null = null;
+
+      function getSystemScheme(): 'dark' | 'light' {
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      function readStoredScheme(): 'dark' | 'light' | null {
+        try {
+          const val = localStorage.getItem('theme');
+          return val === 'dark' || val === 'light' ? val : null;
+        } catch {
+          return null;
         }
-        onScroll();
+      }
+
+      function applySchemeToDocument(doc: Document = document) {
+        const stored = readStoredScheme();
+        const meta = doc.querySelector('meta[name="color-scheme"]');
+        const effective = stored ?? getSystemScheme();
+        if (meta) {
+          meta.setAttribute('content', stored ?? 'light dark');
+        }
+        doc.documentElement.dataset.theme = effective;
+
+        const btn = doc.getElementById('theme-toggle');
+        if (btn) {
+          const toDark = doc.body?.dataset.toDarkLabel || 'Switch to dark theme';
+          const toLight = doc.body?.dataset.toLightLabel || 'Switch to light theme';
+          btn.setAttribute('aria-label', effective === 'dark' ? toLight : toDark);
+          btn.setAttribute('aria-pressed', effective === 'dark' ? 'true' : 'false');
+        }
+      }
+
+      function teardownPage() {
+        if (activeScrollHandler) {
+          window.removeEventListener('scroll', activeScrollHandler);
+          activeScrollHandler = null;
+        }
+        if (activeRaf) {
+          gsap.ticker.remove(activeRaf);
+          activeRaf = null;
+        }
+        if (activeLenis) {
+          activeLenis.destroy();
+          activeLenis = null;
+        }
+        ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+      }
+
+      function initPage() {
+        teardownPage();
+        applySchemeToDocument();
+
+        const header = document.getElementById('site-header');
+        if (header) {
+          const onScroll = () => {
+            const scrolled = window.scrollY > 40;
+            header.style.backdropFilter = scrolled ? 'blur(14px)' : 'none';
+            header.style.background = scrolled ? 'color-mix(in srgb, var(--bg) 70%, transparent)' : 'transparent';
+            header.style.borderBottom = scrolled ? '1px solid var(--line)' : '1px solid transparent';
+          };
+          activeScrollHandler = onScroll;
+          window.addEventListener('scroll', onScroll, { passive: true });
+          onScroll();
+        }
 
         const themeBtn = document.getElementById('theme-toggle');
         if (themeBtn && !themeBtn.dataset.bound) {
           themeBtn.dataset.bound = '1';
           themeBtn.addEventListener('click', () => {
-            const current = document.documentElement.dataset.theme || 'light';
-            const next = current === 'dark' ? 'light' : 'dark';
-            document.documentElement.dataset.theme = next;
-            localStorage.setItem('theme', next);
+            const currentEffective = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+            const target = currentEffective === 'dark' ? 'light' : 'dark';
+            const system = getSystemScheme();
+
+            try {
+              if (target === system) {
+                localStorage.removeItem('theme');
+              } else {
+                localStorage.setItem('theme', target);
+              }
+            } catch {
+              // Ignore storage write failure
+            }
+
+            const meta = document.querySelector('meta[name="color-scheme"]');
+            if (meta) {
+              meta.setAttribute('content', target === system ? 'light dark' : target);
+            }
+            document.documentElement.dataset.theme = target;
+
+            const toDark = document.body?.dataset.toDarkLabel || 'Switch to dark theme';
+            const toLight = document.body?.dataset.toLightLabel || 'Switch to light theme';
+            themeBtn.setAttribute('aria-label', target === 'dark' ? toLight : toDark);
+            themeBtn.setAttribute('aria-pressed', target === 'dark' ? 'true' : 'false');
           });
         }
 
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reducedMotion) {
+          gsap.registerPlugin(ScrollTrigger);
+          const lenis = new Lenis();
+          activeLenis = lenis;
+          lenis.on('scroll', ScrollTrigger.update);
+          activeRaf = (time: number) => lenis.raf(time * 1000);
+          gsap.ticker.add(activeRaf);
+          gsap.ticker.lagSmoothing(0);
 
-        gsap.registerPlugin(ScrollTrigger);
-        const lenis = new Lenis();
-        lenis.on('scroll', ScrollTrigger.update);
-        gsap.ticker.add((time) => lenis.raf(time * 1000));
-        gsap.ticker.lagSmoothing(0);
+          gsap.utils.toArray<HTMLElement>('.reveal').forEach((el) => {
+            gsap.to(el, {
+              opacity: 1,
+              y: 0,
+              duration: 0.9,
+              ease: 'power3.out',
+              scrollTrigger: { trigger: el, start: 'top 88%' },
+            });
+          });
 
-        gsap.utils.toArray<HTMLElement>('.reveal').forEach((el) => {
-          gsap.to(el, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out',
-            scrollTrigger: { trigger: el, start: 'top 88%' } });
+          document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+            const target = Number(el.dataset.count);
+            const o = { v: 0 };
+            gsap.to(o, {
+              v: target,
+              duration: 1.6,
+              ease: 'power2.out',
+              onUpdate: () => (el.textContent = String(Math.round(o.v))),
+              scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+            });
+          });
+
+          ScrollTrigger.refresh();
+        }
+
+        if (window.location.hash) {
+          const id = decodeURIComponent(window.location.hash.slice(1));
+          const targetEl = document.getElementById(id);
+          if (targetEl) {
+            requestAnimationFrame(() => {
+              targetEl.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+            });
+          }
+        }
+      }
+
+      if (!(window as unknown as Record<string, boolean>).__portfolioLifecycleBound) {
+        (window as unknown as Record<string, boolean>).__portfolioLifecycleBound = true;
+
+        document.addEventListener('astro:before-preparation', teardownPage);
+        document.addEventListener('astro:before-swap', (event) => {
+          const swapEvent = event as Event & { newDocument?: Document };
+          if (swapEvent.newDocument) {
+            applySchemeToDocument(swapEvent.newDocument);
+          }
+        });
+        document.addEventListener('astro:page-load', initPage);
+
+        window.addEventListener('storage', (event) => {
+          if (event.key === 'theme' || event.key === null) {
+            applySchemeToDocument();
+          }
         });
 
-        document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
-          const target = Number(el.dataset.count);
-          const o = { v: 0 };
-          gsap.to(o, { v: target, duration: 1.6, ease: 'power2.out',
-            onUpdate: () => (el.textContent = String(Math.round(o.v))),
-            scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+          if (!readStoredScheme()) {
+            applySchemeToDocument();
+          }
         });
       }
-      document.addEventListener('astro:page-load', init);
     </script>
   </body>
 </html>

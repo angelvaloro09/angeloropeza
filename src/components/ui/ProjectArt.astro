@@ -111,12 +111,12 @@ const rays = Array.from({ length: 14 }, (_, i) => {
   {slug === 'sun' && <Doodle kind="scribble" class="pa-d absolute right-[6cqi] bottom-[7cqi] w-[18cqi]" />}
 
   <div class="pa-bottom">
-    <h3 class="pa-title display">
+    <p class="pa-title display">
       <span class="pa-title-text">
         {title}
         <Doodle kind="underline" stroke="var(--accent)" class="pa-underline absolute left-0 w-full" />
       </span>
-    </h3>
+    </p>
     {stack.length > 0 && (
       <ul class="pa-icons">
         {stack.map((id) => (

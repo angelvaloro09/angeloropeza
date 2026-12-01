@@ -22,8 +22,18 @@ export const timeline: { year: string; title: L; place: string }[] = [
   { year: '2026', title: { es: 'Desarrollo web de BASE Studio', en: 'BASE Studio web development' }, place: 'Equipo BASE' },
 ];
 
-// Re-export projects and stack data for backward compatibility and centralized access
-export { projects, featuredProjects, moreProjects, type Project, type ProjectStatus } from './projects';
+export {
+  projects,
+  featuredProjects,
+  homeFeaturedProjects,
+  backendProjects,
+  moreProjects,
+  getProjectBySlug,
+  getAdjacentProjects,
+  type Project,
+  type ProjectArea,
+  type ProjectStatus,
+} from './projects';
 export {
   technologies,
   techList,
@@ -34,3 +44,4 @@ export {
   type TechId,
   type GroupId,
 } from './stack';
+export { getPortfolioStats, getTechUsageMap, type PortfolioStats } from './stats';

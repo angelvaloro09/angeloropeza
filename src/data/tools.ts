@@ -1,9 +1,10 @@
 import type { TechId } from './stack';
+import { getProjectBySlug, type ProjectStatus } from './projects';
 
 type L = { es: string; en: string };
 
 export type ToolCategory = 'libraries' | 'community' | 'languages';
-export type ToolStatus = 'shipped' | 'building' | 'concept';
+export type ToolStatus = ProjectStatus;
 
 export interface CommunityTool {
   slug: string;
@@ -18,10 +19,43 @@ export interface CommunityTool {
   highlights: L[];
   stack: TechId[];
   installSnippet?: string;
+  /** Canonical project slug when this tool also has a dedicated project page. */
+  projectSlug?: string;
   links: {
     repo?: string;
     docs?: string;
-    projectCase?: string;
+  };
+}
+
+interface ProjectToolOptions {
+  category: ToolCategory;
+  kind?: L;
+  highlights?: L[];
+  installSnippet?: string;
+  docs?: string;
+}
+
+function fromProject(slug: string, extra: ProjectToolOptions): CommunityTool {
+  const project = getProjectBySlug(slug);
+  if (!project) {
+    throw new Error(`[tools.ts] Missing project for slug: "${slug}"`);
+  }
+  return {
+    slug: project.slug,
+    name: project.title,
+    year: project.year,
+    category: extra.category,
+    status: project.status,
+    kind: extra.kind ?? project.kind,
+    summary: project.summary,
+    highlights: extra.highlights ?? project.highlights ?? [],
+    stack: project.stack,
+    installSnippet: extra.installSnippet,
+    projectSlug: project.slug,
+    links: {
+      repo: project.links.repo,
+      docs: extra.docs,
+    },
   };
 }
 
@@ -108,19 +142,11 @@ export const communityTools: CommunityTool[] = [
       docs: 'https://github.com/angelvaloro09/cpp-http-client/blob/main/docs/API.md',
     },
   },
-  {
-    slug: 'etchio-gui',
-    name: 'Etchio GUI',
-    year: '2026',
+  fromProject('etchio-gui', {
     category: 'libraries',
-    status: 'building',
     kind: {
       es: 'Librería de sistemas · GUI en C/C++',
       en: 'Systems Library · C/C++ GUI',
-    },
-    summary: {
-      es: 'Librería GUI multihilo en C con capa moderna en C++, render Vulkan y pruebas. Incluye un editor de nodos y un diseñador de interfaces declarativas en XML.',
-      en: 'Multithreaded GUI library in C with a modern C++ layer, Vulkan rendering and tests. Ships a node editor and an XML declarative UI designer.',
     },
     highlights: [
       {
@@ -132,24 +158,12 @@ export const communityTools: CommunityTool[] = [
         en: 'Vulkan rendering backend, node editor, and declarative XML UI designer',
       },
     ],
-    stack: ['c', 'cpp', 'cmake'],
-    links: {
-      projectCase: 'etchio-gui',
-    },
-  },
-  {
-    slug: 'upiicsnotes',
-    name: 'UPIICSNotes',
-    year: '2026',
+  }),
+  fromProject('upiicsnotes', {
     category: 'community',
-    status: 'shipped',
     kind: {
       es: 'Biblioteca abierta · Libros de CS',
       en: 'Open Library · CS Textbooks',
-    },
-    summary: {
-      es: 'Mi biblioteca abierta de libros de Ciencias de la Computación: catálogo de cursos, lector de lecciones con diagramas y navegación por tema. Junto a un cuaderno de notas con datos en Markdown + JSON.',
-      en: 'My open library of Computer Science books: course catalog, lesson reader with diagrams and per-topic navigation. Alongside a notes notebook with data in Markdown + JSON.',
     },
     highlights: [
       {
@@ -161,24 +175,12 @@ export const communityTools: CommunityTool[] = [
         en: 'Notes notebook structured in Markdown + JSON built with Astro and TypeScript',
       },
     ],
-    stack: ['typescript', 'nodejs', 'astro'],
-    links: {
-      projectCase: 'upiicsnotes',
-    },
-  },
-  {
-    slug: 'upiicscode',
-    name: 'UPIICSCode',
-    year: '2026',
+  }),
+  fromProject('upiicscode', {
     category: 'community',
-    status: 'building',
     kind: {
       es: 'Plataforma educativa · Comunidad UPIICSA',
       en: 'Educational Platform · UPIICSA Community',
-    },
-    summary: {
-      es: 'Teoría por materia en MDX con lector de lecciones para la comunidad UPIICSA. Aulas virtuales y juez automático de código están en el roadmap.',
-      en: 'Per-subject theory in MDX with a lesson reader for the UPIICSA community. Virtual classrooms and an automatic code judge are on the roadmap.',
     },
     highlights: [
       {
@@ -190,58 +192,19 @@ export const communityTools: CommunityTool[] = [
         en: 'Roadmap featuring virtual classrooms and an automatic code judge',
       },
     ],
-    stack: ['nextjs', 'react', 'typescript', 'tailwind'],
-    links: {
-      repo: 'https://github.com/angelvaloro09/upiicscode',
-      projectCase: 'upiicscode',
-    },
-  },
-  {
-    slug: 'polinexu-api',
-    name: 'PoliNexu API',
-    year: '2026',
+  }),
+  fromProject('polinexu-api', {
     category: 'community',
-    status: 'shipped',
     kind: {
       es: 'Backend · Conector estudiantil abierto',
       en: 'Backend · Open Student Connector',
     },
-    summary: {
-      es: 'API en FastAPI que da a la app Flutter de PoliNexu acceso a horario, calificaciones y kardex desde un portal estudiantil sin API oficial, con sesión persistente y credenciales cifradas.',
-      en: 'FastAPI service that gives the PoliNexu Flutter app access to schedule, grades and transcript from a student portal with no official API, with persistent sessions and encrypted credentials.',
-    },
-    highlights: [
-      {
-        es: '17 endpoints: autenticación, horario, calificaciones, kardex y calendario',
-        en: '17 endpoints: auth, schedule, grades, transcript and calendar',
-      },
-      {
-        es: '6 parsers de HTML y un servicio que mantiene viva la sesión',
-        en: '6 HTML parsers and a service that keeps the session alive',
-      },
-      {
-        es: 'Credenciales cifradas con Fernet; el CAPTCHA se conserva en cada reautenticación',
-        en: 'Credentials encrypted with Fernet; the CAPTCHA is kept on every re-authentication',
-      },
-    ],
-    stack: ['python', 'fastapi'],
-    links: {
-      repo: 'https://github.com/angelvaloro09/PoliNexu',
-    },
-  },
-  {
-    slug: 'sun',
-    name: 'Sun',
-    year: '2026',
+  }),
+  fromProject('sun', {
     category: 'languages',
-    status: 'concept',
     kind: {
       es: 'Lenguaje de programación · En diseño',
       en: 'Programming Language · In Design',
-    },
-    summary: {
-      es: 'Lenguaje en diseño (nombre provisional) para aprender lexer, parser, tipos e IR: tipado estático, sin null, errores como valores y pattern matching exhaustivo.',
-      en: 'Language in design (working name) to learn lexers, parsers, types and IR: static typing, no null, errors as values and exhaustive pattern matching.',
     },
     highlights: [
       {
@@ -253,7 +216,11 @@ export const communityTools: CommunityTool[] = [
         en: 'Exhaustive pattern matching built in Rust as a compiler engineering project',
       },
     ],
-    stack: ['rust'],
-    links: {},
-  },
+  }),
 ];
+
+export const standaloneTools = communityTools.filter((tool) => !tool.projectSlug);
+
+export function getToolByProjectSlug(slug: string): CommunityTool | undefined {
+  return communityTools.find((tool) => tool.projectSlug === slug);
+}

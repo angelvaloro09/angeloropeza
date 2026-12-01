@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LibraryDocView from '@/components/docs/LibraryDocView.astro';
+import { profile, type Lang } from '@/data/profile';
+import { libraryDocs, type LibraryDoc } from '@/data/docs';
+import { LOCALES } from '@/lib/routes';
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((lang) =>
+    libraryDocs.map((doc) => ({
+      params: { lang, slug: doc.slug },
+      props: { doc },
+    })),
+  );
+}
+
+interface Props {
+  doc: LibraryDoc;
+}
+
+const lang = Astro.params.lang as Lang;
+const { doc } = Astro.props;
+const title = `${doc.name} Docs — ${profile.name}`;
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={doc.tagline[lang]}
+  pagePath={`docs/${doc.slug}/`}
+>
+  <LibraryDocView lang={lang} doc={doc} />
+</BaseLayout>

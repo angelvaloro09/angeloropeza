@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Doodle from '@/components/ui/Doodle.astro';
 import { t } from '@/i18n/ui';
-import { homePath, projectsPath, toolsPath } from '@/lib/routes';
+import { docsIndexPath, homePath, projectsPath, toolsPath } from '@/lib/routes';
 
 const es = t('es').notFound;
 const en = t('en').notFound;
@@ -68,6 +68,17 @@ const en = t('en').notFound;
         >
           {es.browseTools}
         </a>
+        <a
+          id="nf-docs"
+          href={docsIndexPath('es')}
+          data-es-href={docsIndexPath('es')}
+          data-en-href={docsIndexPath('en')}
+          data-es={es.browseDocs}
+          data-en={en.browseDocs}
+          class="mono tap rounded-full border border-[var(--ink)] bg-[var(--surface)] px-5 text-sm shadow-[2px_2px_0_var(--ink)] hover:text-[var(--accent-text)] transition-colors"
+        >
+          {es.browseDocs}
+        </a>
       </div>
     </div>
   </section>
@@ -88,7 +99,7 @@ const en = t('en').notFound;
         msgEl.textContent = msgEl.dataset.en;
       }
 
-      ['nf-home', 'nf-projects', 'nf-tools'].forEach(function (id) {
+      ['nf-home', 'nf-projects', 'nf-tools', 'nf-docs'].forEach(function (id) {
         const link = document.getElementById(id);
         if (!link) return;
         const href = link.getAttribute('data-en-href');

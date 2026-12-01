@@ -3,7 +3,7 @@ import type { Lang } from '@/data/profile';
 import { communityTools, type ToolCategory } from '@/data/tools';
 import { getTech } from '@/data/stack';
 import { toolsCopy } from '@/i18n/sections/tools';
-import { homePath, projectPath } from '@/lib/routes';
+import { homePath, docPath, projectPath } from '@/lib/routes';
 import Doodle from '@/components/ui/Doodle.astro';
 import TechIcon from '@/components/ui/TechIcon.astro';
 
@@ -163,7 +163,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
                   <span aria-hidden="true">↗</span>
                 </a>
               )}
-              {tool.links.docs && (
+              {tool.docsSlug ? (
+                <a
+                  class="tool-link mono tap"
+                  href={docPath(lang, tool.docsSlug)}
+                  aria-label={c.docsAriaLabel(tool.name)}
+                >
+                  <span>{c.docs}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              ) : tool.links.docs && (
                 <a
                   class="tool-link mono tap"
                   href={tool.links.docs}
@@ -185,7 +194,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
                   <span aria-hidden="true">→</span>
                 </a>
               )}
-              {!tool.links.repo && !tool.links.docs && !tool.projectSlug && (
+              {!tool.links.repo && !tool.links.docs && !tool.docsSlug && !tool.projectSlug && (
                 <span class="mono text-muted">{c.privateCode}</span>
               )}
             </div>

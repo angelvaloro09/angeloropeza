@@ -3,7 +3,7 @@ import type { Lang } from '@/data/profile';
 import { techList } from '@/data/stack';
 import { communityTools } from '@/data/tools';
 import { homeCopy } from '@/i18n/sections/home';
-import { aboutPath, toolsPath } from '@/lib/routes';
+import { aboutPath, docsIndexPath, toolsPath } from '@/lib/routes';
 import Doodle from '@/components/ui/Doodle.astro';
 
 interface Props {
@@ -29,12 +29,19 @@ const c = homeCopy[lang].explore;
           {c.tools.description(communityTools.length)}
         </p>
       </div>
-      <div class="mt-6">
+      <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
         <a
           href={toolsPath(lang)}
           class="mono tap text-sm font-medium underline underline-offset-4 decoration-1.5 hover:text-[var(--accent-text)] transition-colors"
         >
           <span>{c.tools.cta}</span>
+          <span aria-hidden="true" class="ml-1.5">→</span>
+        </a>
+        <a
+          href={docsIndexPath(lang)}
+          class="mono tap text-sm text-muted underline underline-offset-4 decoration-1.5 hover:text-[var(--accent-text)] transition-colors"
+        >
+          <span>{c.tools.docsCta}</span>
           <span aria-hidden="true" class="ml-1.5">→</span>
         </a>
       </div>

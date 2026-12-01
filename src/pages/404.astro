@@ -1,0 +1,105 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Doodle from '@/components/ui/Doodle.astro';
+import { t } from '@/i18n/ui';
+import { homePath, projectsPath, toolsPath } from '@/lib/routes';
+
+const es = t('es').notFound;
+const en = t('en').notFound;
+---
+
+<BaseLayout
+  lang="es"
+  title={es.pageTitle}
+  description={es.pageDescription}
+  pagePath=""
+  noindex={true}
+>
+  <section
+    class="mx-auto max-w-4xl px-6 pb-16 pt-[calc(var(--nav-h)+4rem)] sm:pt-[calc(var(--nav-h)+6rem)]"
+    aria-labelledby="not-found-title"
+  >
+    <div class="note p-8 md:p-12" style="--r:-0.5deg">
+      <div class="flex items-center justify-between gap-4">
+        <p class="mono text-xs uppercase tracking-widest text-[var(--accent-text)]">{es.code}</p>
+        <Doodle kind="asterisk" class="h-6 w-6 text-accent" />
+      </div>
+
+      <h1 id="not-found-title" class="display h-section mt-4 font-bold" data-es={es.heading} data-en={en.heading}>
+        {es.heading}
+      </h1>
+
+      <p class="mt-4 max-w-xl text-lg leading-relaxed text-muted" data-es={es.message} data-en={en.message}>
+        {es.message}
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center gap-4">
+        <a
+          id="nf-home"
+          href={homePath('es')}
+          data-es-href={homePath('es')}
+          data-en-href={homePath('en')}
+          data-es={es.backHome}
+          data-en={en.backHome}
+          class="mono inline-flex min-h-[44px] items-center gap-2 rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--ink)] px-5 py-2.5 text-sm text-[var(--bg)] shadow-[3px_3px_0_var(--accent)]"
+        >
+          <span>{es.backHome}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a
+          id="nf-projects"
+          href={projectsPath('es')}
+          data-es-href={projectsPath('es')}
+          data-en-href={projectsPath('en')}
+          data-es={es.browseProjects}
+          data-en={en.browseProjects}
+          class="mono tap rounded-full border border-[var(--ink)] bg-[var(--surface)] px-5 text-sm shadow-[2px_2px_0_var(--ink)] hover:text-[var(--accent-text)] transition-colors"
+        >
+          {es.browseProjects}
+        </a>
+        <a
+          id="nf-tools"
+          href={toolsPath('es')}
+          data-es-href={toolsPath('es')}
+          data-en-href={toolsPath('en')}
+          data-es={es.browseTools}
+          data-en={en.browseTools}
+          class="mono tap rounded-full border border-[var(--ink)] bg-[var(--surface)] px-5 text-sm shadow-[2px_2px_0_var(--ink)] hover:text-[var(--accent-text)] transition-colors"
+        >
+          {es.browseTools}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const path = window.location.pathname || '';
+      const navLang = (navigator.language || '').toLowerCase();
+      const useEn = path.startsWith('/en') || (!path.startsWith('/es') && navLang.startsWith('en'));
+      if (!useEn) return;
+
+      document.documentElement.lang = 'en';
+      const titleEl = document.getElementById('not-found-title');
+      if (titleEl && titleEl.dataset.en) titleEl.textContent = titleEl.dataset.en;
+
+      const msgEl = titleEl?.nextElementSibling;
+      if (msgEl && msgEl instanceof HTMLElement && msgEl.dataset.en) {
+        msgEl.textContent = msgEl.dataset.en;
+      }
+
+      ['nf-home', 'nf-projects', 'nf-tools'].forEach(function (id) {
+        const link = document.getElementById(id);
+        if (!link) return;
+        const href = link.getAttribute('data-en-href');
+        const label = link.getAttribute('data-en');
+        if (href) link.setAttribute('href', href);
+        if (label) {
+          const span = link.querySelector('span');
+          if (span) span.textContent = label;
+          else link.textContent = label;
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

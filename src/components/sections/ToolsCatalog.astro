@@ -3,6 +3,7 @@ import type { Lang } from '@/data/profile';
 import { communityTools, type ToolCategory } from '@/data/tools';
 import { getTech } from '@/data/stack';
 import { toolsCopy } from '@/i18n/sections/tools';
+import { homePath, projectPath } from '@/lib/routes';
 import Doodle from '@/components/ui/Doodle.astro';
 import TechIcon from '@/components/ui/TechIcon.astro';
 
@@ -19,7 +20,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 <section class="tools-page mx-auto max-w-7xl px-6 pb-12 pt-[calc(var(--nav-h)+3rem)] sm:pt-[calc(var(--nav-h)+4.5rem)]" aria-labelledby="tools-page-title">
   <div class="mb-8">
-    <a class="tools-back mono tap text-xs text-muted" href={`/${lang}/`}>
+    <a class="tools-back mono tap text-xs text-muted" href={homePath(lang)}>
       <span aria-hidden="true">←</span>
       <span>{c.backHome}</span>
     </a>
@@ -174,17 +175,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
                   <span aria-hidden="true">↗</span>
                 </a>
               )}
-              {tool.links.projectCase && (
+              {tool.projectSlug && (
                 <a
                   class="tool-link mono tap"
-                  href={`/${lang}/#case-${tool.links.projectCase}`}
+                  href={projectPath(lang, tool.projectSlug)}
                   aria-label={c.seeCaseAriaLabel(tool.name)}
                 >
                   <span>{c.seeCase}</span>
                   <span aria-hidden="true">→</span>
                 </a>
               )}
-              {!tool.links.repo && !tool.links.docs && !tool.links.projectCase && (
+              {!tool.links.repo && !tool.links.docs && !tool.projectSlug && (
                 <span class="mono text-muted">{c.privateCode}</span>
               )}
             </div>

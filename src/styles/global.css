@@ -16,6 +16,7 @@
 }
 
 :root {
+  color-scheme: light dark;
   --bg: #F7F5F0;
   --surface: #FFFFFF;
   --ink: #17171A;
@@ -46,6 +47,19 @@
   /* Section rhythm (360px -> 1440px): vertical padding and header gap. */
   --section-y: clamp(4.5rem, 3rem + 6vw, 8rem);
   --section-gap: clamp(2.5rem, 1.5rem + 4vw, 4rem);
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
+}
+
+section[id],
+article[id] {
+  scroll-margin-top: calc(var(--nav-h) + 1.5rem);
 }
 
 :root[data-theme='dark'] {

@@ -5,12 +5,14 @@ type L = { es: string; en: string };
 
 /** 'shipped' = no status chip is shown (used when the state is not verified). */
 export type ProjectStatus = 'shipped' | 'building' | 'concept';
+export type ProjectArea = 'web' | 'backend' | 'systems' | 'apps';
 
 export interface Project {
   slug: string;
   title: string;
   year: string;
   kind: L;
+  areas: ProjectArea[];
   summary: L;
   /** What I did, when it is worth saying (client / team work). */
   role?: L;
@@ -21,6 +23,8 @@ export interface Project {
   /** Repo is private (or there is none). Public repos set links.repo. */
   links: { repo?: string; live?: string };
   featured: boolean;
+  /** Shown in the Home featured work showcase. */
+  homeFeatured?: boolean;
   /** Gets a deep-dive block with several screenshots. */
   case?: boolean;
   /** Real captures. `cover`/`shots` are undefined for projects with no UI to show. */
@@ -41,6 +45,7 @@ export const projects: Project[] = [
     title: 'BASE Studio',
     year: '2026',
     kind: { es: 'Sitio web · Estudio de marca', en: 'Website · Brand studio' },
+    areas: ['web'],
     summary: {
       es: 'Sitio de BASE Studio, estudio de sistemas de marca. Implementación en Next.js 15 del diseño de Figma, junto al equipo de BASE: autores de las ilustraciones y de mi retrato.',
       en: 'Website for BASE Studio, a brand-systems studio. Next.js 15 implementation of the Figma design, built alongside the BASE team, who also made the illustrations and my portrait.',
@@ -50,6 +55,7 @@ export const projects: Project[] = [
     status: 'shipped',
     links: {},
     featured: true,
+    homeFeatured: true,
     case: true,
     images: p('base'),
   },
@@ -58,6 +64,7 @@ export const projects: Project[] = [
     title: 'Trailers',
     year: '2026',
     kind: { es: 'Web + móvil · Freelance', en: 'Web + mobile · Freelance' },
+    areas: ['web', 'backend', 'apps'],
     summary: {
       es: 'Panel de operaciones para flotillas (rastreo en tiempo real, choferes, cotizador de rutas) y app móvil de seguimiento GPS.',
       en: 'Fleet operations panel (live tracking, drivers, route quoting) and a mobile GPS tracking app.',
@@ -68,6 +75,7 @@ export const projects: Project[] = [
     client: true,
     links: {},
     featured: true,
+    homeFeatured: true,
     case: true,
     backend: true,
     highlights: [
@@ -83,6 +91,7 @@ export const projects: Project[] = [
     title: 'Segenar',
     year: '2026',
     kind: { es: 'Landing page · Freelance', en: 'Landing page · Freelance' },
+    areas: ['web'],
     summary: {
       es: 'Landing para una constructora peruana de acabados e interiores comerciales, diseñada en Figma e implementada en Astro.',
       en: 'Landing page for a Peruvian commercial-interiors contractor, designed in Figma and built with Astro.',
@@ -101,6 +110,7 @@ export const projects: Project[] = [
     title: 'ISCA EPM',
     year: '2026',
     kind: { es: 'Plataforma web · Freelance', en: 'Web platform · Freelance' },
+    areas: ['web', 'backend'],
     summary: {
       es: 'Enterprise Project Manager de ISCA Constructores: plataforma para controlar las obras y sus finanzas. Cada obra parte de un presupuesto por partidas; los ingresos y egresos se registran contra esas partidas, con vistas fiscal y de efectivo, y un panel de riesgos que marca las partidas que llegan al 85 % de su techo. Importa presupuestos y movimientos desde Excel, lee comprobantes con OCR, exporta reportes contables y deja una bitácora de auditoría con solicitudes de aclaración. Funciona con cinco roles: administrador, residente, contador, auditor y usuario.',
       en: 'Enterprise Project Manager for ISCA Constructores: a platform to control construction projects and their finances. Each project starts from a budget split into line items; income and expenses are recorded against them, with fiscal and cash views and a risk panel that flags line items reaching 85% of their ceiling. It imports budgets and transactions from Excel, reads receipts with OCR, exports accounting reports and keeps an audit trail with clarification requests. It runs with five roles: administrator, site resident, accountant, auditor and user.',
@@ -111,6 +121,7 @@ export const projects: Project[] = [
     client: true,
     links: {},
     featured: true,
+    homeFeatured: true,
     case: true,
     images: p('isca-epm'),
     imageNote: { es: 'Maquetas con datos de demostración', en: 'Mockups with demo data' },
@@ -120,6 +131,7 @@ export const projects: Project[] = [
     title: 'Etchio GUI',
     year: '2026',
     kind: { es: 'Librería de sistemas', en: 'Systems library' },
+    areas: ['systems'],
     summary: {
       es: 'Librería GUI multihilo en C con capa moderna en C++, render Vulkan y pruebas. Incluye un editor de nodos y un diseñador de interfaces declarativas en XML.',
       en: 'Multithreaded GUI library in C with a modern C++ layer, Vulkan rendering and tests. Ships a node editor and an XML declarative UI designer.',
@@ -128,6 +140,7 @@ export const projects: Project[] = [
     status: 'building',
     links: {},
     featured: true,
+    homeFeatured: true,
     case: true,
     images: p('etchio-gui'),
   },
@@ -136,6 +149,7 @@ export const projects: Project[] = [
     title: 'UPIICSNotes',
     year: '2026',
     kind: { es: 'Biblioteca de libros abiertos', en: 'Open textbook library' },
+    areas: ['web'],
     summary: {
       es: 'Mi biblioteca abierta de libros de Ciencias de la Computación: catálogo de cursos, lector de lecciones con diagramas y navegación por tema. Junto a un cuaderno de notas con datos en Markdown + JSON.',
       en: 'My open library of Computer Science books: course catalog, lesson reader with diagrams and per-topic navigation. Alongside a notes notebook with data in Markdown + JSON.',
@@ -152,6 +166,7 @@ export const projects: Project[] = [
     title: 'UPIICSCode',
     year: '2026',
     kind: { es: 'Plataforma educativa', en: 'Educational platform' },
+    areas: ['web'],
     summary: {
       es: 'Teoría por materia en MDX con lector de lecciones para la comunidad UPIICSA. Aulas virtuales y juez automático de código están en el roadmap.',
       en: 'Per-subject theory in MDX with a lesson reader for the UPIICSA community. Virtual classrooms and an automatic code judge are on the roadmap.',
@@ -168,6 +183,7 @@ export const projects: Project[] = [
     title: 'Mobile',
     year: '2025–26',
     kind: { es: 'Apps móviles', en: 'Mobile apps' },
+    areas: ['apps'],
     summary: {
       es: 'PoliNexu (agenda y conector SAES para estudiantes del IPN), Bienescript (Flutter con backend NestJS) y Trailers Tracker (rastreador GPS en Expo).',
       en: 'PoliNexu (schedule and SAES connector for IPN students), Bienescript (Flutter with a NestJS backend) and Trailers Tracker (Expo GPS tracker).',
@@ -184,6 +200,7 @@ export const projects: Project[] = [
     title: 'CI UPIICSA',
     year: '2026',
     kind: { es: 'Sitio web comunitario', en: 'Community website' },
+    areas: ['web'],
     summary: {
       es: 'Sitio del Club de Informática de la UPIICSA, con estética retro pixel-art, cursos y el lanzador de Galactic UPIICSA.',
       en: 'Website of the UPIICSA Computer Science Club, with a retro pixel-art look, courses and the Galactic UPIICSA launcher.',
@@ -199,6 +216,7 @@ export const projects: Project[] = [
     title: 'Java Café',
     year: '2026',
     kind: { es: 'Videojuego educativo', en: 'Educational game' },
+    areas: ['apps'],
     summary: {
       es: 'RPG 2D cenital estilo GBA que enseña Java a principiantes: heredas una cafetería y aprendes con lecciones y retos de código. Java 17 + LibGDX, contenido en JSON.',
       en: 'GBA-style top-down 2D RPG that teaches Java to beginners: inherit a café and learn through lessons and code challenges. Java 17 + LibGDX, JSON-driven content.',
@@ -215,6 +233,7 @@ export const projects: Project[] = [
     title: 'PoliMusic',
     year: '2026',
     kind: { es: 'Diseño de producto', en: 'Product design' },
+    areas: ['apps'],
     summary: {
       es: 'Maquetas propias de un reproductor de música offline con salida bit-perfect (FLAC), biblioteca por álbumes y artistas, y búsqueda.',
       en: 'Own design comps for an offline music player with bit-perfect FLAC output, album/artist library and search.',
@@ -231,6 +250,7 @@ export const projects: Project[] = [
     title: 'Password Manager',
     year: '2026',
     kind: { es: 'Seguridad · Sistemas', en: 'Security · Systems' },
+    areas: ['backend', 'systems'],
     summary: {
       es: 'Gestor de contraseñas personal. Su backend es un servidor de sincronización zero-knowledge en Rust (axum, OPAQUE, SQLite) que solo guarda blobs cifrados; el núcleo criptográfico y el cliente de escritorio JavaFX se conectan por un puente JNI.',
       en: 'Personal password manager. Its backend is a zero-knowledge sync server in Rust (axum, OPAQUE, SQLite) that only stores encrypted blobs; the crypto core and the JavaFX desktop client connect through a JNI bridge.',
@@ -252,6 +272,7 @@ export const projects: Project[] = [
     title: 'PoliNexu API',
     year: '2026',
     kind: { es: 'Backend · API', en: 'Backend · API' },
+    areas: ['backend'],
     summary: {
       es: 'API en FastAPI que da a la app Flutter de PoliNexu acceso a horario, calificaciones y kardex desde un portal estudiantil sin API oficial, con sesión persistente y credenciales cifradas.',
       en: 'FastAPI service that gives the PoliNexu Flutter app access to schedule, grades and transcript from a student portal with no official API, with persistent sessions and encrypted credentials.',
@@ -273,6 +294,7 @@ export const projects: Project[] = [
     title: 'Gemini API',
     year: '2025',
     kind: { es: 'Backend · API', en: 'Backend · API' },
+    areas: ['backend'],
     summary: {
       es: 'API en NestJS sobre Google Gemini con respuestas en streaming, subida de archivos e historial por chat. Es el backend de la app Flutter Bienescript.',
       en: 'NestJS API on top of Google Gemini with streaming responses, file uploads and per-chat history. It is the backend of the Bienescript Flutter app.',
@@ -293,6 +315,7 @@ export const projects: Project[] = [
     title: 'Tienda DB',
     year: '2026',
     kind: { es: 'Bases de datos · Académico', en: 'Databases · Coursework' },
+    areas: ['backend'],
     summary: {
       es: 'Diseño y migración de la base de datos de una tienda: modelo entidad-relación, modelo relacional y migración de MariaDB a MySQL 8.4 con scripts de verificación.',
       en: 'Design and migration of a shop database: entity-relationship model, relational model and a MariaDB to MySQL 8.4 migration with verification scripts.',
@@ -313,6 +336,7 @@ export const projects: Project[] = [
     title: 'Sun',
     year: '2026',
     kind: { es: 'Lenguaje de programación', en: 'Programming language' },
+    areas: ['systems'],
     summary: {
       es: 'Lenguaje en diseño (nombre provisional) para aprender lexer, parser, tipos e IR: tipado estático, sin null, errores como valores y pattern matching exhaustivo.',
       en: 'Language in design (working name) to learn lexers, parsers, types and IR: static typing, no null, errors as values and exhaustive pattern matching.',
@@ -326,4 +350,20 @@ export const projects: Project[] = [
 ];
 
 export const featuredProjects = projects.filter((x) => x.featured);
+export const homeFeaturedProjects = projects.filter((x) => x.homeFeatured);
+export const backendProjects = projects.filter((x) => x.backend && x.highlights?.length);
 export const moreProjects = projects.filter((x) => !x.featured);
+
+export function getProjectBySlug(slug: string): Project | undefined {
+  return projects.find((p) => p.slug === slug);
+}
+
+export function getAdjacentProjects(slug: string): { prev: Project; next: Project } {
+  const index = projects.findIndex((p) => p.slug === slug);
+  if (index === -1) {
+    return { prev: projects[projects.length - 1], next: projects[0] };
+  }
+  const prev = projects[(index - 1 + projects.length) % projects.length];
+  const next = projects[(index + 1) % projects.length];
+  return { prev, next };
+}

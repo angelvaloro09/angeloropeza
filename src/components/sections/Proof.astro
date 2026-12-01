@@ -1,5 +1,5 @@
 ---
-import { projects, techList } from '@/data/profile';
+import { getPortfolioStats } from '@/data/stats';
 import type { Lang } from '@/data/profile';
 import { heroCopy } from '@/i18n/sections/hero';
 
@@ -8,13 +8,14 @@ interface Props {
 }
 const { lang } = Astro.props as Props;
 const copy = heroCopy[lang].proof;
+const counts = getPortfolioStats();
 
 // Every number is derived from the data files; nothing is hand-typed.
 const stats = [
-  { value: projects.length, label: copy.projects, rot: '-1.2deg', soft: false },
-  { value: projects.filter((p) => p.client).length, label: copy.freelance, rot: '0.9deg', soft: true },
-  { value: techList.length, label: copy.tech, rot: '-0.5deg', soft: false },
-  { value: projects.filter((p) => p.links.repo).length, label: copy.repos, rot: '1.4deg', soft: false },
+  { value: counts.projectsCount, label: copy.projects, rot: '-1.2deg', soft: false },
+  { value: counts.freelanceCount, label: copy.freelance, rot: '0.9deg', soft: true },
+  { value: counts.techCount, label: copy.tech, rot: '-0.5deg', soft: false },
+  { value: counts.publicReposCount, label: copy.repos, rot: '1.4deg', soft: false },
 ];
 ---
 

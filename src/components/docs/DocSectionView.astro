@@ -44,6 +44,18 @@ const c = docsCopy[lang];
       if (block.type === 'paragraph') {
         return <p class="text-base leading-relaxed text-muted">{block.text[lang]}</p>;
       }
+      if (block.type === 'subhead') {
+        return (
+          <div class="pt-2">
+            <h3 class="display h-card-sm font-bold text-[var(--ink)]">{block.text[lang]}</h3>
+            {block.lead && (
+              <p class="mt-1.5 max-w-3xl text-sm sm:text-base leading-relaxed text-muted">
+                {block.lead[lang]}
+              </p>
+            )}
+          </div>
+        );
+      }
       if (block.type === 'list') {
         return (
           <ul class="space-y-2.5">
@@ -80,6 +92,107 @@ const c = docsCopy[lang];
       if (block.type === 'table') {
         return <DocTable lang={lang} table={block.table} />;
       }
+      if (block.type === 'apiList') {
+        const listBody = (
+          <div class="api-list space-y-4">
+            {block.entries.map((entry) => (
+              <article class="api-entry rounded-[12px] border-[1.5px] border-[var(--ink)] bg-[var(--surface)] overflow-hidden">
+                <header class="api-sig-bar flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--bg)]/75 px-4 py-3">
+                  <code class="mono api-sig text-[13px] sm:text-sm font-medium text-[var(--ink)]">
+                    {entry.signature}
+                  </code>
+                  {entry.badge && (
+                    <span class="mono shrink-0 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-text)]">
+                      {entry.badge[lang]}
+                    </span>
+                  )}
+                </header>
+
+                <div class="px-4 py-3.5 sm:px-5 sm:py-4">
+                  <p class="text-sm sm:text-[15px] leading-relaxed text-[var(--ink)]/90">
+                    {entry.description[lang]}
+                  </p>
+
+                  {(entry.defaultValue || (entry.params && entry.params.length > 0) || entry.returns || entry.throws || entry.notes) && (
+                    <dl class="api-meta mt-3.5 space-y-2 border-t border-dashed border-[var(--line)] pt-3 text-xs sm:text-sm">
+                      {entry.defaultValue && (
+                        <div class="api-meta-row">
+                          <dt class="mono text-[11px] font-semibold uppercase tracking-wider text-muted">{c.apiDefault}</dt>
+                          <dd class="min-w-0">
+                            <code class="mono rounded bg-[var(--bg)] px-1.5 py-0.5 text-xs text-[var(--ink)]">{entry.defaultValue}</code>
+                          </dd>
+                        </div>
+                      )}
+                      {entry.params && entry.params.length > 0 && (
+                        <div class="api-meta-row">
+                          <dt class="mono text-[11px] font-semibold uppercase tracking-wider text-muted">{c.apiParams}</dt>
+                          <dd class="min-w-0">
+                            <ul class="space-y-1">
+                              {entry.params.map((p) => (
+                                <li class="leading-relaxed text-muted">
+                                  <code class="mono font-semibold text-[var(--ink)]">{p.name}</code>
+                                  <span class="mx-1.5 text-[var(--accent-text)]">—</span>
+                                  <span>{p.detail[lang]}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </dd>
+                        </div>
+                      )}
+                      {entry.returns && (
+                        <div class="api-meta-row">
+                          <dt class="mono text-[11px] font-semibold uppercase tracking-wider text-muted">{c.apiReturns}</dt>
+                          <dd class="min-w-0 leading-relaxed text-muted">{entry.returns[lang]}</dd>
+                        </div>
+                      )}
+                      {entry.throws && (
+                        <div class="api-meta-row">
+                          <dt class="mono text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-text)]">{c.apiThrows}</dt>
+                          <dd class="min-w-0 leading-relaxed text-[var(--ink)]">{entry.throws[lang]}</dd>
+                        </div>
+                      )}
+                      {entry.notes && (
+                        <div class="api-meta-row">
+                          <dt class="mono text-[11px] font-semibold uppercase tracking-wider text-muted">{c.apiNotes}</dt>
+                          <dd class="min-w-0 leading-relaxed text-muted">{entry.notes[lang]}</dd>
+                        </div>
+                      )}
+                    </dl>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        );
+
+        return (
+          <div id={block.id} class="doc-api-group scroll-mt-[calc(var(--nav-h)+2rem)] space-y-3">
+            {block.title && (
+              <h3 class="display h-card-sm font-bold text-[var(--ink)]">{block.title[lang]}</h3>
+            )}
+            {block.lead && (
+              <p class="max-w-3xl text-sm sm:text-base leading-relaxed text-muted">
+                {block.lead[lang]}
+              </p>
+            )}
+            {block.collapsible ? (
+              <details
+                class="doc-disclosure rounded-[12px] border-[1.5px] border-[var(--ink)] bg-[var(--bg)]/45 p-3 sm:p-4"
+                open={block.defaultOpen ?? false}
+              >
+                <summary class="doc-disclosure-summary mono min-h-[44px] text-xs sm:text-sm font-semibold text-[var(--ink)]">
+                  <span>{block.summaryLabel ? block.summaryLabel[lang] : c.apiToggleDefault(block.entries.length)}</span>
+                </summary>
+                <div class="doc-disclosure-body pt-3">
+                  {listBody}
+                </div>
+              </details>
+            ) : (
+              listBody
+            )}
+          </div>
+        );
+      }
       if (block.type === 'callout') {
         return (
           <aside class:list={['doc-callout rounded-[12px] border-[1.5px] border-[var(--ink)] p-5', `doc-callout-${block.kind}`]}>
@@ -98,8 +211,86 @@ const c = docsCopy[lang];
 </section>
 
 <style>
-  .doc-section {
+  .doc-section,
+  .doc-api-group,
+  .api-entry,
+  .api-sig-bar {
     min-width: 0;
+  }
+
+  .api-entry {
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .api-sig {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+
+  .api-meta-row {
+    display: grid;
+    gap: 0.25rem 0.875rem;
+  }
+
+  @media (min-width: 640px) {
+    .api-meta-row {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+
+  .doc-disclosure-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5ch;
+    cursor: pointer;
+    padding: 0.25rem 0.25rem;
+    border-radius: 0.5rem;
+  }
+
+  .doc-disclosure-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .doc-disclosure-summary::before {
+    content: "";
+    inline-size: 1em;
+    block-size: 1em;
+    flex-shrink: 0;
+    background-color: var(--accent-text);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M4.2 5.7a.75.75 0 0 1 1.06 0L8 8.44l2.74-2.74a.75.75 0 1 1 1.06 1.06l-3.27 3.27a.75.75 0 0 1-1.06 0L4.2 6.76a.75.75 0 0 1 0-1.06Z'/%3E%3C/svg%3E") no-repeat center / contain;
+    rotate: -90deg;
+  }
+
+  .doc-disclosure-summary:dir(rtl)::before {
+    rotate: 90deg;
+  }
+
+  .doc-disclosure[open] > .doc-disclosure-summary::before {
+    rotate: 0deg;
+  }
+
+  .doc-disclosure::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+
+  .doc-disclosure:not([open])::details-content {
+    block-size: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .doc-disclosure-summary::before {
+      transition: rotate 0.2s ease;
+    }
+
+    .doc-disclosure::details-content {
+      transition: block-size 0.25s ease-in-out, content-visibility 0.25s ease-in-out;
+      transition-behavior: allow-discrete;
+    }
   }
 
   .doc-callout {

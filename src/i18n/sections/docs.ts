@@ -36,6 +36,12 @@ export interface DocsCopy {
   paginationLabel: string;
   jumpToSection: (title: string) => string;
   calloutLabels: { note: string; tip: string; warning: string };
+  apiParams: string;
+  apiReturns: string;
+  apiDefault: string;
+  apiThrows: string;
+  apiNotes: string;
+  apiToggleDefault: (count: number) => string;
 }
 
 export const docsCopy: Record<Lang, DocsCopy> = {
@@ -84,6 +90,12 @@ export const docsCopy: Record<Lang, DocsCopy> = {
       tip: 'Consejo práctico',
       warning: 'Aviso importante',
     },
+    apiParams: 'Parámetros',
+    apiReturns: 'Retorno',
+    apiDefault: 'Por defecto',
+    apiThrows: 'Lanza',
+    apiNotes: 'Notas',
+    apiToggleDefault: (count) => `Mostrar / ocultar métodos (${count})`,
   },
   en: {
     hubPageTitle: 'Library Documentation — Angel Oropeza',
@@ -130,5 +142,11 @@ export const docsCopy: Record<Lang, DocsCopy> = {
       tip: 'Practical tip',
       warning: 'Important notice',
     },
+    apiParams: 'Parameters',
+    apiReturns: 'Returns',
+    apiDefault: 'Default',
+    apiThrows: 'Throws',
+    apiNotes: 'Notes',
+    apiToggleDefault: (count) => `Show / hide methods (${count})`,
   },
 };

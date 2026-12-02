@@ -32,12 +32,39 @@ export interface DocTable {
   }>;
 }
 
+export interface ApiParam {
+  name: string;
+  detail: L;
+}
+
+export interface ApiEntry {
+  signature: string;
+  badge?: L;
+  description: L;
+  params?: ApiParam[];
+  returns?: L;
+  defaultValue?: string;
+  throws?: L;
+  notes?: L;
+}
+
 export type DocBlock =
   | { type: 'paragraph'; text: L }
+  | { type: 'subhead'; text: L; lead?: L }
   | { type: 'list'; items: L[] }
   | { type: 'code'; lang: CodeLang; title?: L; filename?: string; code: string }
   | { type: 'tabs'; id: string; ariaLabel: L; tabs: CodeTab[] }
   | { type: 'table'; table: DocTable }
+  | {
+      type: 'apiList';
+      id?: string;
+      title?: L;
+      lead?: L;
+      collapsible?: boolean;
+      defaultOpen?: boolean;
+      summaryLabel?: L;
+      entries: ApiEntry[];
+    }
   | { type: 'callout'; kind: 'note' | 'tip' | 'warning'; title: L; text: L };
 
 export interface DocSection {
